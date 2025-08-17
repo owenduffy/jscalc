@@ -1,0 +1,229 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>ITU P.372 ambient noise</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+var id='p372-fam.htm';
+
+var log10=Math.log(10)
+var kb=1.38064852e-23
+var c0=299792458
+var pi=4*Math.atan2(1,1);
+var u0=4e-7*pi
+var z0=u0*c0;
+var t0=290;
+
+
+var c=[76.8,72.5,67.2,53.6,52.0];
+var d=[27.7,27.7,27.7,28.6,23.0];
+var fl=[0.3,0.3,0.3,0.3,1.931];
+var fu=[250,250,250,30,150];
+
+function convantgain(gain,freq,rl){
+  return -gain-20*Math.log(Math.pow(rl*Math.pow(299.792458/freq,2)/4/pi/z0,0.5))/log10
+}
+
+function calc_u(){
+rst();
+
+
+//fr=Math.abs(frmCalc.fr.value);
+fr=frmCalc.fr.value;
+fr=fr.replace(" ***","");
+fr=Number(fr);
+frmCalc.fr.value=fr.toPrecision(4);
+
+
+
+
+i=frmCalc.precinct.selectedIndex;
+if(fr<fl[i] || fr>fu[i]){
+  frmCalc.fr.value=fr.toPrecision(4)+" ***";
+}
+
+fam=c[i]-d[i]*Math.log(fr)/log10;
+tam=Math.pow(10,fam/10)*290;
+wa=c0/fr/1e6;
+ae0=wa*wa/4/pi;
+fsv=tam*kb/ae0;
+fsv=Math.pow(fsv*z0,0.5);
+fsv=20*Math.log(fsv)/log10+120;
+frmCalc.fam.value=fam.toFixed(2);
+frmCalc.tam.value=tam.toPrecision(4);
+frmCalc.fsv.value=fsv.toFixed(2);
+frmCalc.fsi.value=(fsv-20*Math.log(z0)/log10).toFixed(2);
+}
+
+function rst(){
+frmCalc.fam.value="";
+frmCalc.tam.value="";
+frmCalc.fsv.value="";
+frmCalc.fsi.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>ITU-R P.372 ambient noise</h1>
+<p>ITU P.372-14 gives Figure 39, a graph of median values of man made noise in a 
+range of precincts.</p>
+      <div align="center">
+      <center>
+      <table border="2">
+        <tbody>
+          <tr>
+            <td><img alt="" height="897" src="P.372-14.Fig39.png" width="843"></td>
+          </tr>
+        </tbody>
+      </table>
+      </center>
+      </div>
+      <p>The graph is based on a given expression and a table of coefficients.</p>
+<p>The calculator will solve for curve E down to the intersection with curve D 
+(1.931MHz), but the results are not valid below foF2 (as varies from time to 
+time).</p>
+<p>This calculator solves that expression for the given value, and calculates 
+the value of Fam, and Tam.</p>
+<h1>Calculator</h1>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td>Precinct</td>
+        <td>
+              <select size="1" name="precinct" tabindex="2" onfocus="rst(this.form)">
+              <option>City (A)</option>
+              <option>Residential (B)</option>
+              <option selected="">Rural (C)</option>
+              <option>Quiet rural (D)</option>
+			  <option>Galactic (E)</option>
+              </select></td>
+      </tr>
+      <tr>
+        <td>Frequency (MHz)</td>
+        <td>
+		<input name="fr" value="" size="20" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="3" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td>Fam (dB)</td>
+        <td>
+		<input name="fam" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>Tam (K)</td>
+        <td>
+		<input name="tam" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    	<tr>
+        <td>FS (db&micro;V/m/&#8730;Hz)</td>
+        <td>
+		<input name="fsv" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td>FS (db&micro;A/m/&#8730;Hz)</td>
+        <td>
+		<input name="fsi" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+      <tr>
+        <td>&nbsp;</td>
+        <td>
+		&nbsp;</td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p>Factors are correct for ITU-R P.372-16 (8/2022).</p>
+<p>The calculator does not do a lot of error checking, if frequency is outside 
+the range shown in Figure 10, it will be appended with &quot;***&quot;</p>
+<h1>Links</h1>
+<ul>
+	<li>ITU-R. Aug 2019. Recommendation ITU-R P.372-14 (8/2019) Radio noise.</li>
+</ul>
+<p>&nbsp;</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>03/01/2018</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>21/09/2019</td>
+      <td>P.372-14</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>16/01/2024</td>
+      <td>P.372-16</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

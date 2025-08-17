@@ -1,0 +1,323 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Find three terminal equivalent circuit for an antenna system</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+pi=4*Math.atan(1);
+//ro=1.0*frmCalc.ro.value;
+
+if(/^\s*(.*?)\s*$/.test(frmCalc.zar.value)){
+  frmCalc.zar.value=frmCalc.zar.value.replace(/^\s*(.*?)\s*$/,"$1")
+  }
+
+if(/[+-]j/.test(frmCalc.zar.value)){
+  frmCalc.zai.value=frmCalc.zar.value.replace(/.*?([+-]j.*)/,"$1")
+  frmCalc.zar.value=frmCalc.zar.value.replace(/(.*?)[+-]j.*/,"$1")
+  }
+if(/\S+(?:\s+|,)\S+/.test(frmCalc.zar.value)){
+  frmCalc.zai.value=frmCalc.zar.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+  frmCalc.zar.value=frmCalc.zar.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+  }
+zar=1.0*frmCalc.zar.value;
+frmCalc.zai.value=frmCalc.zai.value.replace(/(?:\+j)|(\-)j/,"$1")
+zai=1.0*frmCalc.zai.value;
+za=new Complex(zar,zai);
+
+if(/^\s*(.*?)\s*$/.test(frmCalc.zbr.value)){
+  frmCalc.zbr.value=frmCalc.zbr.value.replace(/^\s*(.*?)\s*$/,"$1")
+  }
+
+if(/[+-]j/.test(frmCalc.zbr.value)){
+  frmCalc.zbi.value=frmCalc.zbr.value.replace(/.*?([+-]j.*)/,"$1")
+  frmCalc.zbr.value=frmCalc.zbr.value.replace(/(.*?)[+-]j.*/,"$1")
+  }
+if(/\S+(?:\s+|,)\S+/.test(frmCalc.zbr.value)){
+  frmCalc.zbi.value=frmCalc.zbr.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+  frmCalc.zbr.value=frmCalc.zbr.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+  }
+zbr=1.0*frmCalc.zbr.value;
+frmCalc.zbi.value=frmCalc.zbi.value.replace(/(?:\+j)|(\-)j/,"$1")
+zbi=1.0*frmCalc.zbi.value;
+zb=new Complex(zbr,zbi);
+
+if(/^\s*(.*?)\s*$/.test(frmCalc.zcr.value)){
+  frmCalc.zcr.value=frmCalc.zcr.value.replace(/^\s*(.*?)\s*$/,"$1")
+  }
+
+if(/[+-]j/.test(frmCalc.zcr.value)){
+  frmCalc.zci.value=frmCalc.zcr.value.replace(/.*?([+-]j.*)/,"$1")
+  frmCalc.zcr.value=frmCalc.zcr.value.replace(/(.*?)[+-]j.*/,"$1")
+  }
+if(/\S+(?:\s+|,)\S+/.test(frmCalc.zcr.value)){
+  frmCalc.zci.value=frmCalc.zcr.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+  frmCalc.zcr.value=frmCalc.zcr.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+  }
+zcr=1.0*frmCalc.zcr.value;
+frmCalc.zci.value=frmCalc.zci.value.replace(/(?:\+j)|(\-)j/,"$1")
+zci=1.0*frmCalc.zci.value;
+zc=new Complex(zcr,zci);
+
+c2=new Complex(2,0);
+s=Complex.multiply(Complex.multiply(za,zc),Complex.subtract(Complex.multiply(c2,Complex.multiply(zb,zb)),Complex.multiply(za,zc)));
+s=Complex.add(s,Complex.multiply(Complex.multiply(za,zb),Complex.subtract(Complex.multiply(c2,Complex.multiply(zc,zc)),Complex.multiply(za,zb))));
+s=Complex.add(s,Complex.multiply(Complex.multiply(zb,zc),Complex.subtract(Complex.multiply(c2,Complex.multiply(za,za)),Complex.multiply(zb,zc))));
+c4=new Complex(4,0);
+zd=Complex.divide(Complex.multiply(Complex.multiply(c4,Complex.multiply(za,za)),Complex.multiply(Complex.multiply(zb,zb),zc)),s);
+zu=Complex.divide(Complex.multiply(Complex.multiply(c4,Complex.multiply(zc,zc)),Complex.multiply(Complex.multiply(za,zb),Complex.subtract(za,zb))),s);
+z1=Complex.divide(Complex.add(zd,zu),c2);
+z2=Complex.divide(Complex.subtract(zd,zu),c2);
+z3=Complex.add(zc,Complex.divide(Complex.subtract(Complex.multiply(zu,zu),Complex.multiply(zd,zd)),Complex.multiply(c4,zd)));
+
+frmCalc.zdr.value=zd.r.toPrecision(4);
+frmCalc.zdi.value=zd.x.toPrecision(4);
+frmCalc.zur.value=zu.r.toPrecision(4);
+frmCalc.zui.value=zu.x.toPrecision(4);
+frmCalc.z1r.value=z1.r.toPrecision(4);
+frmCalc.z1i.value=z1.x.toPrecision(4);
+frmCalc.z2r.value=z2.r.toPrecision(4);
+frmCalc.z2i.value=z2.x.toPrecision(4);
+frmCalc.z3r.value=z3.r.toPrecision(4);
+frmCalc.z3i.value=z3.x.toPrecision(4);
+}
+
+
+function rst(){
+frmCalc.zdr.value="";
+frmCalc.zdi.value="";
+frmCalc.zur.value="";
+frmCalc.zui.value="";
+frmCalc.z1r.value="";
+frmCalc.z1i.value="";
+frmCalc.z2r.value="";
+frmCalc.z2i.value="";
+frmCalc.z3r.value="";
+frmCalc.z3i.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Find three terminal equivalent circuit for an antenna system</h1>
+<p>This finds the three terminal equivalent circuit for an antenna system using 
+the method described by (Schmidt nd):</p>
+<blockquote>I measure ZC by connecting both leads of the twinlead together and 
+measuring the impedance to ground. Next I connect wire 2 to ground and measure 
+the impedance between wire 1 and ground and call this Za. Reversing the 
+connections, by grounding wire 1 and measuring between wire 2 and ground gives 
+Zb.</blockquote>
+<div align="center">
+	<center>
+	<table border="2">
+		<caption>Fig 1: Schmidt's network</caption>
+		<tr>
+			<td>
+			<img alt="" height="330" src="pbtt-Schmidt3terminalnetwork.png" width="687"></td>
+		</tr>
+	</table>
+	</center></div>
+<p>Fig 1 above shows Schmidt's network in terms of the intermediate values ZD, 
+ZU and ZC which are calculated from the directly measured Z1, Z2, ZC.</p>
+<p>The results are valid only for linear circuits.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="4"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="4">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">&nbsp;</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		Real</td>
+        <td style="width: 130px" class="auto-style6">
+		Imaginary</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Za (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zar" size="10" maxlength="20" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="zai" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Zb (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zbr" size="10" maxlength="20" onfocus="rst(this.form)"
+
+ tabindex="4" type="text"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="zbi" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">ZC (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zcr" size="10" maxlength="20" onfocus="rst(this.form)"
+
+ tabindex="6" type="text"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="zci" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="7" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="4">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="7" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+        <td style="width: 130px">&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 149px">ZD (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zdr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="zdi" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 149px">ZU (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zur" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="zui" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 149px">Z1 (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="z1r" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="z1i" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 149px">Z2 (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="z2r" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="z2i" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 149px">Z3 (&#937;)</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="z3r" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="z3i" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td style="width: 149px">&nbsp;</td>
+        <td style="width: 14px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		&nbsp;</td>
+        <td class="auto-style6" style="width: 130px">
+		&nbsp;</td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li>
+	<a href="https://web.archive.org/web/20210309185401/http://fermi.la.asu.edu/w9cf/articles/balun/index.html" target="_blank" wrc_done="true">Schmidt, Kevin. nd. Putting a Balun and a Tuner Together: 
+	http://fermi.la.asu.edu/w9cf/articles/balun/index.html</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>17/02/2019</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

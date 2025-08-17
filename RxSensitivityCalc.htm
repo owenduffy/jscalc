@@ -1,0 +1,276 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>Receiver sensitivity / noise figure / noise factor / noise floor converter</title>
+<link rel="stylesheet" type="text/css" hrefcss/default.css" />
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+  /*
+  Copyright: 2005 Owen Duffy. All rights reserved.
+  */
+  var outwin;
+  id='RxSensitivityCalc.htm';
+  function init(){
+  return true;
+  }
+  var guid = (function() {
+  function s4() {
+    return Math.floor((1 + Math.random()) * 0x10000)
+               .toString(16)
+               .substring(1);
+  }
+  return function() {
+    return s4() + s4() + '-' + s4() + '-' + s4() + '-' +
+           s4() + '-' + s4() + s4() + s4();
+  };
+  })();
+  var uuid = guid();
+
+
+  function calc(form){
+  var sensdBm
+  var sensuV
+  var s2n
+  var K=1.380658E-23
+  var T=290
+  var log10=Math.log(10)
+  var npd=10*Math.log(K*T)/log10+30
+
+  var b=Number(form.B.value)
+  var s=Number(form.S.value)
+  var r=Number(form.R.value)
+  var q=Number(form.Q.value)
+  var stype=form.senstype.selectedIndex
+  var dtype=form.datatype.selectedIndex
+
+  var bw=10*Math.log(b)/log10
+
+  switch(stype){
+  case 0:
+  sn2n=s
+  s2n=10*Math.log((Math.pow(10,(s/10))-1))/log10
+  break
+  case 1:
+  sn2n=s
+  s2n=10*Math.log((Math.pow(10,(s/10))-1))/log10
+  break
+  case 2:
+  s2n=s
+  sn2n=10*Math.log((Math.pow(10,(s/10))+1))/log10
+  break
+  case 3:
+  sn2n=s
+  s2n=10*Math.log((Math.pow(10,(s/10))-1))/log10
+  break
+  }
+
+  switch(dtype){
+  case 0:
+  sensuV=q
+  sensdbuV=20*Math.log(sensuV)/log10
+  sensdBm=10*Math.log(Math.pow(q/1e6,2)/r)/log10+30
+  noisefloor=sensdBm-s2n
+  noisetemperature=Math.pow(10,((noisefloor-30)/10))/K/b-290
+  noisefigure=10*Math.log(1+noisetemperature/290)/log10
+  noisefactor=Math.pow(10,(noisefigure/10))
+  break
+  case 1:
+  sensdbuV=q
+  sensuV=Math.pow(10,q/20)
+  sensdBm=10*Math.log(Math.pow(sensuV/1e6,2)/r)/log10+30
+  noisefloor=sensdBm-s2n
+  noisetemperature=Math.pow(10,((noisefloor-30)/10))/K/b-290
+  noisefigure=10*Math.log(1+noisetemperature/290)/log10
+  noisefactor=Math.pow(10,(noisefigure/10))
+  break
+  case 2:
+  sensdBm=q
+  sensuV=Math.sqrt(Math.pow(10,((sensdBm-30)/10))*r)*1e6
+  sensdbuV=20*Math.log(sensuV)/log10
+  noisefloor=sensdBm-s2n
+  noisetemperature=Math.pow(10,((noisefloor-30)/10))/K/b-290
+  noisefigure=10*Math.log(1+noisetemperature/290)/log10
+  noisefactor=Math.pow(10,(noisefigure/10))
+  break
+  case 3:
+  noisefloor=q
+  noisefigure=noisefloor-npd-bw
+  sensdBm=noisefloor+s2n
+  sensuV=Math.sqrt(Math.pow(10,((sensdBm-30)/10))*r)*1e6
+  sensdbuV=20*Math.log(sensuV)/log10
+  noisefactor=Math.pow(10,(noisefigure/10))
+  noisetemperature=(noisefactor-1)*290
+  break
+  case 4:
+  noisefigure=q
+  noisefactor=Math.pow(10,(noisefigure/10))
+  noisetemperature=(noisefactor-1)*290
+  noisefloor=10*Math.log(K*(noisetemperature+290))/log10 + bw + 30
+  sensdBm=noisefloor+s2n
+  sensuV=Math.sqrt(Math.pow(10,((sensdBm-30)/10))*r)*1e6
+  sensdbuV=20*Math.log(sensuV)/log10
+  break;
+  case 5:
+  noisefactor=q
+  noisefigure=10*Math.log(noisefactor)/log10
+  noisetemperature=(noisefactor-1)*290
+  noisefloor=10*Math.log(K*(noisetemperature+290))/log10 + bw + 30
+  sensdBm=noisefloor + s2n
+  sensuV=Math.sqrt(Math.pow(10,((sensdBm-30)/10))*r)*1e6
+  sensdbuV=20*Math.log(sensuV)/log10
+  break
+  case 6:
+  noisetemperature=q
+  noisefigure=10*Math.log(1+noisetemperature/290)/log10
+  noisefactor=Math.pow(10,(noisefigure/10))
+  noisefloor=10*Math.log(K*(noisetemperature+290))/log10 + bw + 30
+  sensdBm=noisefloor + s2n
+  sensuV=Math.sqrt(Math.pow(10,((sensdBm-30)/10))*r)*1e6
+  sensdbuV=20*Math.log(sensuV)/log10
+  break
+  }
+
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","rscout","resizable=yes,scrollbars=yes,width=600,height=550,menubar=yes");
+
+  if(f1.newwin.checked || outwin==undefined || outwin.closed){
+    uuid = guid();
+    outwin=window.open("","fs2rpout"+uuid,"resizable=yes,scrollbars=yes,width=600,height=725,menubar=yes");
+  }
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Receiver sensitivity metric converter - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Receiver sensitivity metric converter - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+  now=new Date()
+  outwin.document.writeln("<CENTER><p>"+now.toLocaleString()+"<\/p><\/CENTER>");
+  outwin.document.writeln("<table align=\"center\" border=\"1\" width=\"550\">");
+
+  outwin.document.writeln("<tr><td>Rx Rin<\/td><td>"+r.toPrecision(3)+" &Omega;<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx ENB<\/td><td>"+b.toFixed(1)+" Hz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx ENB<\/td><td>"+bw.toPrecision(3)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Signal/Noise<\/td><td>"+s2n.toPrecision(3)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>(Signal+Noise)/Noise<\/td><td>"+sn2n.toPrecision(3)+" dB<\/td><\/tr>");
+
+  if(noisefactor<1){
+  outwin.document.writeln("<tr><td>Error: inconsistent input data results in Noise Factor < 1<\/td><\/tr>");
+  }
+  else{
+  noisetemperaturedb=10*Math.log(noisetemperature)/log10;
+  outwin.document.writeln("<tr><td>System Sensitivity<\/td><td>"+sensdBm.toPrecision(5)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>System Sensitivity<\/td><td>"+sensuV.toPrecision(5)+" &mu;V<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>System Sensitivity<\/td><td>"+sensdbuV.toPrecision(5)+" dB&mu;V<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>System Noisefloor<\/td><td>"+noisefloor.toPrecision(5)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx Noise Figure<\/td><td>"+noisefigure.toPrecision(5)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx Noise Factor<\/td><td>"+noisefactor.toPrecision(5)+"<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx Noise Temperature<\/td><td>"+noisetemperature.toPrecision(5)+" K<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Rx Noise Temperature<\/td><td>"+noisetemperaturedb.toPrecision(5)+" dB<\/td><\/tr>");
+  }
+
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<\/form><p><p>"+id+"<p>");
+  outwin.document.writeln("<p>VK1OD.net &copy; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+
+  }
+
+  //-->
+//]]>
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body onload="return init();">
+<!--#include virtual="/phpinc/header.htm" -->
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table dir="ltr" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><!--fptable-->
+<td valign="top">
+<h1>Receiver sensitivity metric converter</h1>
+<p>This little converter transforms a selected specification of sensitivity of a linear receiver into a number of
+common expressions of receiver sensitivity.</p>
+<form method="post" name="f1" id="f1">
+<p>Title: <input type="text" name="title" size="71" tabindex="1" /></p>
+<p>Receiver input resistance (&Omega;) <input type="text" name="R" size="5" value="50" tabindex="2" /></p>
+<p>Receiver equivalent noise bandwidth (Hz) <input type="text" name="B" size="10" value="2000" tabindex="3" /></p>
+<p><select size="1" name="senstype" tabindex="4">
+<option selected="selected">SINAD (dB)</option>
+<option>(S+N)/N (dB)</option>
+<option>S/N (dB)</option>
+</select> <input type="text" name="S" size="10" value="12" tabindex="5" /></p>
+<p><select size="1" name="datatype" tabindex="6">
+<option selected="">System Sensitivity (&#956;V)</option>
+<option>System Sensitivity (dB&#956;V)</option>
+<option>System Sensitivity (dBm)</option>
+<option>System Noise Floor (dBm)</option>
+<option>Rx Noise Figure (dB)</option>
+<option>Rx Noise Factor</option>
+<option>Rx Noise Temperature (K)</option>
+</select> <input type="text" name="Q" size="10" tabindex="7" /></p>
+	<p>New results window for each calc:<input name="newwin" type="checkbox" value="irin" tabindex="8"></p>
+<p>
+<input type="button" value="Calculate" name="Calc" onclick="return calc(this.form)" tabindex="9" /><input type=
+"reset" value="Reset" name="B2" tabindex="10" /></p>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+<h2>Terms</h2>
+<p>Receiver equivalent noise bandwidth (ENB) is the bandwidth of an idealised pass band that has in-band gain equal to
+the actual gain at 1kHz (or other nominal specification frequency) equivalent, and the total noise power passed is the same as the actual filter. It is unlikely
+to be the same as the quoted filter bandwidth determined from the -6dB points, and is likely to be around 20% or 1dB
+lower. Errors in the ENB will affect all "noise" metrics calculated from "sensitivity" measures, and all "sensitivity"
+metrics calculated from "noise" measures. For more information see <a href=
+"../measurement/enb/MeasureIfBw.htm">Measuring receiver bandwidth</a>.</p>
+<p>The terms System Noise Floor etc is taken to include 290K broadband noise from the 
+source, eg a typical standard signal generator at 17&deg;C. Note that noise floor in 
+a practical system may be quite different because the ambient noise is not 
+necessarily 290K, it could be higher or lower. The term Minimum Discernable 
+Signal (MDS) is used by some to have the same meaning as Noise Floor in this 
+calculator, and similarly, its meaning is restricted to the common test bench 
+measurement context.</p>
+<p>This calculator assumes that the signal distortion component of noise+distortion is zero.</p>
+<p>Voltages are those at the terminals at the receiver, voltages quoted or 
+measured as 'emf' need to be halved or reduced by 6dB to give terminal voltage 
+at the receiver.</p>
+<p>Otherwise, the terms used are well known in the industry, and the common meaning is used.</p>
+<h2>Downloading</h2>
+<p>If you're clever, you will have worked out you can download this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of any updates.</p>
+<p>Other <a href="../software/index.htm">tools</a>.</p>
+<!--fptable--></td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

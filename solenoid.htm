@@ -1,0 +1,177 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate inductance of a solenoid using one of Wheeler's formulas</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style8 {
+	  text-align: left;
+  }
+  .auto-style9 {
+	  text-align: right;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2016 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+pi=4*Math.atan(1);
+u0=4*pi*1e-7;
+r=0.001*frmCalc.rad.value;
+l=0.001*frmCalc.len.value;
+n=1.0*frmCalc.turns.value;
+//frmCalc.ind.value="test";
+
+switch(document.frmCalc.algo.selectedIndex){
+case 0: //WCF + Knight
+  ind=u0*Math.pow(n,2)*r*(Math.log(1+pi*r/l)+1/(2.3056+3.2009/2*l/r+1.7904/4*Math.pow(l/r,2)))*1e6;
+  break;
+case 1: //WCF
+  ind=u0*Math.pow(n,2)*r*(Math.log(1+pi*r/l)+1/(2.3004+1.622*l/r+0.4409*Math.pow(l/r,2)))*1e6
+  break;
+case 2: //Wheeler 25
+  ind=Math.pow(r*n,2)/(9*r+10*l)*0.000001/0.0254*1e6;
+
+  break;
+}
+
+
+
+
+frmCalc.ind.value=ind.toPrecision(5);
+}
+
+function rst(){
+frmCalc.ind.value="";
+}    
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate inductance of a solenoid using one of Wheeler's formulas</h1>
+<p>This calculator allows calculation of inductance of a solenoid using one of 
+Wheeler's formulas.</p>
+<p>The results are valid only for linear circuits.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+        <tr>
+        <td colspan="3" style="height: 27px">
+		<input name="title" size="70" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 149px">Radius (mm):</td>
+        <td colspan="2">
+		<input name="rad" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        </tr>
+      <tr>
+        <td style="width: 149px">Length (mm):</td>
+        <td colspan="2">
+		<input name="len" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Turns:</td>
+        <td colspan="2">
+		<input name="turns" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="7" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Algorithm:</td>
+        <td colspan="2">
+        <select name="algo" onfocus="rst(this.form)">
+<option selected="">Wheeler's continuous formula + Knight</option>
+<option>Wheeler's continuous formula</option>
+		<option>Wheeler 1925/28 (original)</option>
+</select></td>
+      </tr>
+      <tr>
+        <td colspan="2" class="auto-style8">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="8" >&nbsp; </td>
+        <td class="auto-style9">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 149px">Inductance (&micro;H):</td>
+        <td colspan="2">
+		<input name="ind" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>24/03/2016</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

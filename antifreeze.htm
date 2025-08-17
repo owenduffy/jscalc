@@ -1,0 +1,114 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>Antifreeze concentration - Brix converter</title>
+<!--#include virtual="/phpinc/ga.htm" -->
+<style type="text/css">
+
+select {
+  border-style: solid;
+  font-family:'Trebuchet MS','Lucida Sans Unicode',Arial,Helvetica;
+  font-style: normal;
+  font-size: 8pt;
+}
+select {
+  color: #000000;
+}
+.auto-style1 {
+	border-width: 1px;
+}
+</style>
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Antifreeze concentration - Brix converter</h1>
+<p>This calculator is based on curve fits to Dowtherm SR1 (ethylene glycol 
+based) and Dowfrost heat transfer liquid (propylene glycol based) coolants.</p>
+<p>Enter value in field and hit ENTER or SPACE to calculate the other.</p>
+<script language="JavaScript" type="text/javascript">
+
+        var bx;
+
+function magidisplay(){
+thing=document.getElementById('resultlabel')
+if(document.getElementById('idmagtype').selectedIndex==1){
+//  thing.firstChild.innerHTML="R (&#937;)"
+  }
+else{
+//  thing.firstChild.innerHTML="T (&deg;C)"
+  }
+}
+ 
+
+function calc_1(form){
+form.con.blur();
+form.con.value=(form.con.value*1).toPrecision(3);
+con=form.con.value;
+if(form.intype.selectedIndex==0){
+  bx=-0.0020097*con*con+0.749991847*con;
+  }
+else{
+  bx=-0.003264951*con*con+0.863713965*con;
+  }
+form.brix.value=bx.toPrecision(3);
+return true
+}
+
+function calc_2(form){
+  form.brix.blur();
+  bx=form.brix.value;
+  form.brix.value=(bx*1).toPrecision(3);
+  if(form.intype.selectedIndex==0){
+    con=(-0.749991847+Math.sqrt(0.749991847*0.749991847-4*-0.002009721*-bx))/(2*-0.002009721);
+    }
+  else{
+    con=(-0.863713965+Math.sqrt(0.749991847*0.863713965-4*-0.003264951*-bx))/(2*-0.003264951);
+    }
+form.con.value=con.toPrecision(3);
+return true
+}
+function rst(form){
+form.brix.value="";
+form.con.value="";
+return true
+}
+
+        
+</script>
+<form method="post" name="f1" id="f1" >
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5" style="width: 29%">
+<tr>
+<td align="right" class="auto-style1" style="width: 150"><font face="Arial">
+        <select size="1" name="intype" tabindex="1" style="width: 174px" onclick="magidisplay(this.form)" id="idmagtype"  onfocus="rst(this.form)">
+        <option selected="">ethylene glycol: Dowtherm SR-1</option>
+        <option>propylene glycol: Dowfrost heat transfer liquid</option>
+        </select></font></td>
+<td style="width: 54%">&nbsp;</td>
+</tr>
+<tr>
+<td align="right" style="width: 85%">Concentration V/V (%)</td>
+<td style="width: 54%">
+<input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_1(this.form)}" onfocus="rst(this.form)" name=
+"con" size="10" tabindex="2" /></td>
+</tr>
+<tr>
+<td align="right" style="width: 85%">Brix &deg;<td>
+<input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_2(this.form)}" onfocus="rst(this.form)" name=
+"brix" size="10" tabindex="3" /></tr>
+</table>
+</div>
+</form>
+
+
+<p>Results are not assured for nonsense inputs... no range checking is done.</p>
+
+<!--#include virtual="/phpinc/footer.htm" -->
+<p>Example: If I have a ethylene glycol based coolant that is supposed to be 
+mixed 4l to make up 12l, it is 33% V/V. It should have a Brix value around 23, 
+and through life, its concentration should remain around that value.</p>
+</body>
+</html>

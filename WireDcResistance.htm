@@ -1,0 +1,315 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Wire DC resistance calculator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+
+
+  <script language="JavaScript" type="text/javascript">
+  id='WireDcResistance.htm';
+
+  function invrc(){
+    frmCalc.resistivity.value=(1/frmCalc.resistivity.value).toPrecision(6);
+  }
+      
+function calc_sd(){
+pi=4*Math.atan(1);
+var area;  
+
+  if(frmCalc.rc.selectedIndex==0){conductivity=1/(frmCalc.resistivity.value*1e-6);}
+    else{conductivity=frmCalc.resistivity.value*1e6;}
+  
+
+  
+switch(frmCalc.dimtype.value){
+case "Diameter":
+  dia=frmCalc.dimension.value*1.0;
+  area=pi/4*Math.pow(dia/1000.0,2);
+  break;
+case "Radius":
+  dia=frmCalc.dimension.value*2.0;
+  area=pi/4*Math.pow(dia/1000.0,2);
+  break;
+case "CSA":
+  area=frmCalc.dimension.value/1e6;
+  dia=Math.pow(area*4/pi,0.5)*1000;
+  break;
+ }
+ 
+frmCalc.resistance.value=(1/conductivity*frmCalc.length.value/area*frmCalc.mult.value).toPrecision(6);
+frmCalc.dia.value=dia.toPrecision(6);
+frmCalc.rad.value=(dia/2).toPrecision(6);
+frmCalc.csa.value=(area*1e6).toPrecision(6);
+}
+    
+  function rst(){
+  frmCalc.resistance.value="";
+  frmCalc.dia.value="";
+  frmCalc.rad.value="";
+  frmCalc.csa.value="";
+}    
+  </script>
+  
+<!--#include virtual="/phpinc/ga.htm" -->
+  <style type="text/css">
+  .auto-style6 {
+	  text-align: left;
+  }
+  </style>
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1 align="left">Wire DC resistance calculator</h1>
+<p align="left">This calculator calculates the DC resistance of a wire.</p>
+<form name="frmCalc" id="frmCalc">
+  <div align="center">
+  <center>
+  <table border="2" cellpadding="0" cellspacing="5">
+    <tbody>
+        <tr>
+        <td>
+		<select name="rc" tabindex="2" onfocus="rst(this.form)" onchange="invrc(this.form)" "style="width: 139px">
+		<option selected="">Resistivity (&micro;&#937;m)</option>
+		<option>Conductivity (MS/m)</option>
+		</select></td>
+        <td class="auto-style6">
+		<input name="resistivity" value="0.017241" size="10" maxlength="12"
+ tabindex="1" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_sd(this.form)}" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 271px">
+		<select name="dimtype" tabindex="2" onfocus="rst(this.form)">
+		<option value="Diameter" selected="">Diameter (mm)</option>
+		<option value="Radius">Radius (mm)</option>
+		<option value="CSA">CSA (mm^2)</option>
+		</select></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="dimension" size="10" maxlength="12"
+ tabindex="3" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_sd(this.form)}" type="text"></td>
+        </tr>
+      <tr>
+        <td>Length (m)</td>
+        <td class="auto-style6">
+		<input name="length" size="10" maxlength="12"
+ tabindex="4" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_sd(this.form)}" type="text"></td>
+      </tr>
+      <tr>
+        <td>Multiplier</td>
+        <td class="auto-style6">
+		<input name="mult" size="10" maxlength="12"
+ tabindex="5" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_sd(this.form)}" type="text" value="1.000"></td>
+      </tr>
+        <tr>
+        <td colspan="2" class="auto-style6">
+		<input value="Calculate" onclick="calc_sd();"
+ type="button" tabindex="6"></td>
+        </tr>
+      <tr>
+        <td>Diameter (mm)</td>
+        <td class="auto-style6">
+		<input name="dia" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>Radius (mm)</td>
+        <td class="auto-style6">
+		<input name="rad" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>CSA (mm^2)</td>
+        <td class="auto-style6">
+		<input name="csa" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+    	<tr>
+        <td>Resistance (&#937;)</td>
+        <td class="auto-style6">
+		<input name="resistance" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        </tr>
+    </tbody>
+  </table>
+  </center>
+  </div>
+</form>
+<p>The multiplier field can be used to factor in return path (multiplier=2), or R<sub>rf</sub>/R<sub>dc</sub> 
+resistance factor from <a href="../calc/SkinDepth.htm">Skin depth calculator</a>.</p>
+<h1>Resistivity and permeability</h1>
+<p>Resistivity of a material is the resistance from face to opposite
+face of a 1m cube of a material. Resistivity varies with different
+metals, a few common conductors are listed below.</p>
+<p>Permeability is the ratio of flux density to magnetising force, self
+inductance is proportional to permeability.</p>
+<table border="1" cellpadding="2" cellspacing="2" class="TableCentre">
+	<tr>
+		<th>Conductor</th>
+		<th>Resistivity (&micro;&#937;-m)</th>
+		<td><strong>Conductivity (MS/m)</strong></td>
+		<th>Relative Permeability (&micro;<sub>r</sub>)</th>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Copper<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.0168<br></td>
+		<td>59.52</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Silver<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.0159<br></td>
+		<td>62.89</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Aluminium<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.0282<br></td>
+		<td>35.46</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Aluminium 7xxx 
+		annealed<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.045<br></td>
+		<td>22.22</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">ZA ZAL</td>
+		<td style="vertical-align: top; text-align: center;">
+		0.059</td>
+		<td>17</td>
+		<td style="vertical-align: top; text-align: center;">
+		1</td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Zinc<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.059<br></td>
+		<td>16.95</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Brass<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.064<br></td>
+		<td>15.63</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Nickel<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.064<br></td>
+		<td>15.63</td>
+		<td style="vertical-align: top; text-align: center;">
+		1240<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Iron<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.100<br></td>
+		<td>10.00</td>
+		<td style="vertical-align: top; text-align: center;">
+		200<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Tin<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.109<br></td>
+		<td>9.17</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Solder (63/37 
+		Eutectic)<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.145<br></td>
+		<td>6.90</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Mild steel<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.20<br></td>
+		<td>5.00</td>
+		<td style="vertical-align: top; text-align: center;">
+		800<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Lead<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.22<br></td>
+		<td>4.55</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Stainless steel 316<br>
+		</td>
+		<td style="vertical-align: top; text-align: center;">
+		0.75<br></td>
+		<td>1.33</td>
+		<td style="vertical-align: top; text-align: center;">
+		1<br></td>
+	</tr>
+	<tr>
+		<td style="vertical-align: top;">Stainless steel 
+		17-7 PH<br></td>
+		<td style="vertical-align: top; text-align: center;">
+		0.82<br></td>
+		<td>1.22</td>
+		<td style="vertical-align: top; text-align: center;">
+		120<br></td>
+	</tr>
+</table>
+<p>A note about stainless steels. Pure austenitic steels do not exhibit
+ferro magnetism, relative permeability is unity. Many stainless steels
+are austenitic, but the process of hardening them, or the hardening as
+a result of working them (eg drawing wire) can create martensite, and
+they may exhbit &micro;<sub>r</sub> significant greater than unity. Be
+suspicious of hardened stainless steel, check it with a magnet. If it
+is attracted to the magnet, it may have high &micro;<sub>r</sub> and as a
+result may have quite high RF resistance. Stainless 316 tends to not
+develop ferromagnetism with work, 304 a little, and in the table above,
+17-7PH has quite high &micro;<sub>r</sub> in the hardened state (you wouldn't
+use it in the annealed state).</p>
+<h1>Examples</h1>
+<h2>Example 1</h2>
+<p>&nbsp;</p>
+<h1>References / links</h1>
+<ul>
+	<li></li>
+</ul>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p class=\"VER\">VER: "+id);
+        //-->
+//]]>
+      </script>
+<p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<p>If you're clever, you will have worked out you can download
+this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,331 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate efficiency of vertically polarised antenna from far field 
+  strength</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+rst()
+
+var i
+pi=4*Math.atan(1);
+c0=299792458;
+u0=4*pi*1e-7;
+z0=u0*c0;
+log10=Math.log(10)
+fr=frmCalc.fr.value;
+gc=1.0e3*frmCalc.gc.value;
+gp=1.0*frmCalc.gp.value;
+pin=1.0*frmCalc.pin.value;
+di=1.0e-3*frmCalc.di.value;
+fs=1.0*frmCalc.fs.value;
+dr=1.0*frmCalc.dr.value;
+
+wl=299.792458/fr;
+l=0;
+effdb=0
+eff=0
+
+
+
+if(fr>0 && gc>0 && gp>=1 && 1000*di>wl/4){
+  dmax=100*Math.pow(fr,-1/3)
+  if(di<dmax){
+    e1=Math.pow(dr*pin/(4*pi*1000*1000)*120*pi,0.5)
+    tanb=(gp+1)*fr/(18*gc)
+    cosb=Math.pow(1/(1+tanb*tanb),0.5)
+    sinb=Math.pow(1-cosb*cosb,0.5)
+    p=0.582*di*fr*fr*cosb/gc
+    if(p<=4.5) a=Math.exp(-0.43*p+0.01*p*p)-sinb*Math.pow(0.5*p,0.5)*Math.exp(-5*p/8)
+    else a=1/(2*p-3.7)-sinb*Math.pow(0.5*p,0.5)*Math.exp(-5*p/8)
+    e=e1/di*a
+    if(frmCalc.fs.value==""){
+    fs=20*Math.log(e)/log10+120;
+    frmCalc.fs.value=fs.toFixed(2);
+    }
+    eff=Math.pow(Math.pow(10,(fs-120)/20)/e,2)
+    cmf=Math.pow(pin*dr*30,0.5)
+    effdb=10*Math.log(eff)/log10
+    frmCalc.cmf.value=cmf.toPrecision(5);
+    frmCalc.eff.value=(100*eff).toFixed(4);
+    frmCalc.effdb.value=effdb.toFixed(3);
+    frmCalc.pp.value=p.toFixed(5);
+    frmCalc.bb.value=(Math.atan(tanb)*180/pi).toFixed(3);
+    frmCalc.aa.value=a.toFixed(5);
+    frmCalc.aadb.value=(20*Math.log(a)/Math.log(10)).toFixed(2);
+    }
+  }
+}
+
+function rst(){
+  frmCalc.cmf.value="";
+  frmCalc.pp.value="";
+  frmCalc.bb.value="";
+  frmCalc.aa.value="";
+  frmCalc.aadb.value="";
+  frmCalc.eff.value="";
+  frmCalc.effdb.value="";
+  }    
+
+function load_ex1(form){
+  frmCalc.title.value="Belrose";
+  frmCalc.fr.value="3.7625";
+  frmCalc.pin.value="30";
+  frmCalc.gc.value="0.005";
+  frmCalc.gp.value="13";
+  frmCalc.di.value="100";
+  frmCalc.fs.value="101.42";
+  return calc_u(frmCalc);
+  }
+
+function load_ex2(form){
+  frmCalc.title.value="Griffith";
+  frmCalc.fr.value="1.5";
+  frmCalc.pin.value="7e4";
+  frmCalc.gc.value="0.003";
+  frmCalc.gp.value="7";
+  frmCalc.di.value="1e4";
+  frmCalc.fs.value="92.594";
+  return calc_u(frmCalc);
+  }
+
+function load_ex3(form){
+  frmCalc.title.value="Boswell";
+  frmCalc.fr.value="3.6";
+  frmCalc.pin.value="5";
+  frmCalc.gc.value="0.005";
+  frmCalc.gp.value="10";
+  frmCalc.di.value="40";
+  frmCalc.fs.value="87.7";
+  return calc_u(frmCalc);
+  }
+
+
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate efficiency of vertically polarised antenna from far field strength</h1>
+<p>***EXPERIMENTAL***</p>
+<p>This calculator allows calculation of the efficiency of a short / small vertically polarised antenna from field strength measured near ground level in the far 
+field.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td style="width: 287px"><strong>Inputs:</strong></td>
+        <td style="width: 112px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">Frequency (MHz)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="fr" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">Power input (W)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="pin" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+      </tr>
+        <tr>
+        <td style="width: 287px">Ground conductivity (S/m)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="gc" value="0.005" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="4" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 287px">Ground relative permittivity</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="gp" value="13" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="5" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 287px">Distance (m)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="di" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="6" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 287px">Measured field strength (dB&micro;V/m)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="fs" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="7" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 287px">Directivity</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="dr" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="8" type="text" style="height: 22px" value="3.0"></td>
+        </tr>
+      <tr>
+        <td colspan="2">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="9" >&nbsp;
+		<font face="Arial, Helvetica">
+		<input
+ value="Example 1" name="B3" onclick="return load_ex1(this.form)"
+ type="button" tabindex="10">&nbsp;&nbsp;<input
+ value="Example 2" name="B4" onclick="return load_ex2(this.form)"
+ type="button" tabindex="11">&nbsp;
+		<input
+ value="Example 3" name="B5" onclick="return load_ex3(this.form)"
+ type="button" tabindex="12"></font></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">cmf (V)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="cmf" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">p</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="pp" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">b (&deg;)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="bb" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 287px">|As|</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="aa" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+        <tr>
+        <td style="width: 287px">|As| (dB)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="aadb" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        </tr>
+      <tr>
+        <td style="width: 287px">Efficiency (%)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="eff" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+        <tr>
+        <td style="width: 287px">Efficiency (dB)</td>
+        <td style="width: 112px" class="auto-style6">
+		<input name="effdb" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>Use Directivity=3.0 for short monopoles 
+and small loops. Some other Directivity values for common monopole heights over 
+perfectly conducting earth are &#955;/4=3.3, &#955;/2=4.9, 5&#955;/8=6.3.</p>
+<p>If the calculator reports &quot;check inputs&quot;, the scenario is not possible, 
+or not capable of accurate calculation.</p>
+<p>The calculator uses Norton's f5 approximation for ground wave attenuation.</p>
+<p>Example 1 is from (Belrose 1998) mobile whip on 7MHz. It Belrose's base data point from the curve fit of 
+Fig 2, and yields a higher efficiency than Belrose calculated because he appears 
+to have ignored factor |As| which is 0.8176.... his antenna is probably nearly 
+2dB more 
+efficient than he calculated.</p>
+<p>Example 2 is from (Griffith 1987).</p>
+<p>Example 3 is from (Boswell et al 2005) 1m loop on 3.6MHz. It is one data point from  
+Fig 6, and yields almost identical efficiency to Boswell's Table 2.</p>
+<h1>References / Links</h1>
+<ul>
+	<li>Belrose, J. Sep 1998. A tuneable all bands HF camp/mobile antenna In 
+	Communications quarterly Fall 1998.</li>
+	<li>A Boswell, A Tyler, and A White. Apr 2005.&nbsp; Performance of a small loop 
+	antenna in the 3-10 MHz band In IEEE Antennas and Propagation Magazine, Vol. 
+	47, No. 2, April 2005.</li>
+	<li>Griffith, J. Mar 1987. Radio wave propagation and antennas - an 
+	introduction. Prentice Hall.</li>
+	<li>Norton, KA. Dec 1941. The calculation of ground wave field intensity 
+	over a finite conducting spherical earth. Proc IRE, vol 29, pp 623-639.</li>
+	<li>&#8212;&#8212;&#8212;. Oct 1936. The propagation of radio waves over the surface of the 
+	earth and in the upper atmosphere&nbsp; Part I. Proc IRE, vol 24, pp 
+	1367-1387.</li>
+	<li>&#8212;&#8212;&#8212;. Sep 1937. The propagation of radio waves over the surface of the 
+	earth and in the upper atmosphere&nbsp; Part II. Proc IRE, vol 25, pp 
+	1203-1236.</li>
+	<li>Ronlong Li. Jul 1983. The accuracy of Norton's empirical approximations 
+	for ground wave attenuation In IEEE transactions on antennas and propagation 
+	Jul 1983 pp 624-628.</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>22/11/2015</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

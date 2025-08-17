@@ -1,0 +1,278 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta http-equiv="Content-Language" content="en-us">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <link rel="stylesheet" href="css/default.css" type="text/css">
+  <title>Antenna Effective Aperture</title>
+  <base target="_blank">
+  <style type="text/css">
+.auto-style1 {
+	font-family: "Trebuchet MS";
+}
+</style>
+  <!--#include virtual="/phpinc/ga.htm" -->
+</head>
+  <script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+var id='$Id:$';
+
+function calc_u(){
+rst();
+pi=4*Math.atan(1);
+f=Math.abs(frmCalc.f.value);
+g=frmCalc.g.value*1.0;
+frmCalc.f.value=f.toPrecision(5);
+frmCalc.g.value=g.toPrecision(3);
+w=299.792458/f;
+frmCalc.ae.value=(Math.pow(10,g/10)*Math.pow(w,2)/4/pi).toPrecision(5);
+}
+
+
+function rst(){
+frmCalc.ae.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Antenna Effective Aperture</h1>
+<p>This article explores the concept of the Effective Aperture, Capture Area 
+or Effective Area of an antenna.</p>
+<h1>The concept</h1>
+<p>If some power P<sub>t</sub> is radiated from 
+source equally in all directions, then at some distance r from the source, the power is 
+distributed evenly in the sphere which has a surface area of 4&#960;r<sup>2</sup>, 
+and the Power Flux Density (PFD) therefore is P<sub>t</sub>/(4&#960;r<sup>2</sup>)&nbsp;W/m<sup>2</sup>.</p>
+<p>It could be taken that some received power P<sub>r</sub> 
+must be 'captured' from an effective area or aperture A<sub>e</sub> 
+of P<sub>r</sub>/(P<sub>t</sub>/(4&#960;r<sup>2</sup>))&nbsp;m<sup>2</sup>&nbsp;...(1).</p>
+<p>Harald Friis showed that the ratio of received power to transmitted power 
+between two unity gain antennas separated by distance r in free space is given by<br>P<sub>r</sub>/P<sub>t</sub>=(&#955;/(4&#960;r))<sup>2</sup> 
+m<sup>2</sup>...(2).</p>
+<p>By substituting (2) into (1), we find that A<sub>e</sub> 
+for a unity gain antenna is &#955;<sup>2</sup>/(4&#960;). 
+A receive antenna with gain Gr has<br>A<sub>e</sub>=G<sub>r</sub>&#955;<sup>2</sup>/(4&#960;).</p>
+<p>So, we can speak of the effective aperture A<sub>e</sub>, 
+and we can calculate the receive power knowing the A<sub>e</sub> 
+and PFD.</p>
+<p>(IEEE1993) defines <q>effective area (of an antenna) (in a given direction). 
+In a given direction, the ratio of the available<br>power at the terminals of a 
+receiving antenna to the power flux density of a plane wave incident on the<br>
+antenna from that direction, the wave being polarization matched to the antenna</q>.</p>
+<h1>Determining A<sub>e</sub></h1>
+<p>It is tempting to visualise A<sub>e</sub> as 
+some plane area that one could run a ruler over and measure, but it doesn't work 
+that way for most antennas.</p>
+<p>Taking the common half wave dipole which has a gain of 1.64 (2.15dB),
+A<sub>e</sub>=1.64&#955;<sup>2</sup>/(4&#960;)=0.13&#955;<sup>2</sup>. 
+For example, A<sub>e</sub> for a lossless 7MHz half wave dipole is about 240m<sup>2</sup>, 
+whereas the projected area of the dipole conductors is more like 0.04m<sup>2</sup>. 
+Clearly you cannot run a tape measure over the dipole to obtain its effective 
+aperture.</p>
+<p>There are some types of antennas where the effective aperture is closely 
+related to projected area. A parabolic dish is one, for an ideal lossless 
+parabolic antenna the effective aperture is 
+equal to the projected area... but 
+sadly, real antennas are less than ideal, and the effective aperture is more 
+like 50% to 60% of the projected area for a good parabolic antenna.</p>
+<p>Though it might be tempting to evaluate the effective aperture of a
+&#955;/4 a side loop as
+0.062&#955;<sup>2</sup>, the effective aperture of a 
+lossles loop of that size is almost three times as much at more like 0.17&#955;<sup>2</sup>.</p>
+<p>There is nothing wrong with the concept of effective aperture, or capture 
+area. The failing is in thinking that you can measure up the conductors of any 
+antenna and simply calculate the effective aperture from the projected area. 
+What you can do is calculate the effective aperture from known gain, A<sub>e</sub>=G<sub>r</sub>&#955;<sup>2</sup>/(4&#960;).</p>
+<table border="2" cellpadding="0" cellspacing="5" class="TableCentre">
+  <caption>Fig 1:</caption> <tbody>
+    <tr>
+      <td><img src="Ae01.png"></td>
+    </tr>
+  </tbody>
+</table>
+<p>Above is a screen grab from <a href="../software/fsc/index.htm">FSC</a>. 
+It shows calculation of a free space path on 144MHz, with a 1kW transmitter and 
+unity gain antenna (0dBi) and a receiver at 1km with a 12dB (15.85) gain 
+antenna.</p>
+<p>The PFD at 1km is P<sub>t</sub>/(4&#960;r<sup>2</sup>)&nbsp;=1000/(4&#960;1000<sup>2</sup>)=7.958E-5 
+W/m<sup>2</sup>.</p>
+<p>The effective aperture is G<sub>r</sub>&#955;<sup>2</sup>/(4&#960;)=15.85*2.083<sup>2</sup>/(4&#960;)=5.47m<sup>2</sup>.</p>
+<p>Receive power is PFD*A<sub>e</sub>=7.958E-5*5.47=0.435mW.</p>
+<h1>Effect of loss</h1>
+<p>Loss reduces antenna system gain, and so it reduces antenna system effective 
+aperture.</p>
+<p>For example, if I have an 80m half wave dipole made from 1mm diameter copper 
+conductor, and I replace it with one of the same length of 2mm diameter steel 
+conductor, the latter will have more loss and lower effective aperture, yet 
+exactly the same physical size. Another example of why effective aperture of 
+real antennas cannot simply be determined from their physical dimensions.</p>
+<h1>A<sub>e</sub> calculator</h1>
+<p>The following calculator will find A<sub>e</sub> given frequency and gain. 
+Gain must be specified in dB relative to a lossless antenna that radiates 
+equally in all directions, or dBi. (IEEE 1993) states <q>[t]he effective area of 
+an antenna in a given direction is equal to the square of the operating 
+wavelength times its gain in that direction divided by 4pi</q>.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td>Frequency (MHz)</td>
+        <td>
+		<input name="f" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Antenna gain (dBi)</td>
+        <td>
+		<input name="g" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="3" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td>Effective aperture (m<sup>2</sup>)</td>
+        <td>
+		<input name="ae" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+
+<h1>Ham myths</h1>
+<p>A 
+<a href="http://forums.qrz.com/showthread.php?299841-Total-Copper-Content-Corollary-2-OAOS">posting</a> recently in QRZ forums, explained to the gullible audience that the area 
+concept could be readily translated into antenna gain. The poster stated that:</p>
+<blockquote>gain 
+of a loop is directly related to the enclosed area of the loop.</blockquote><p>You might 
+have read that to mean that gain is proportional to area. Lets look at that, the 
+gain of a very small lossless square loop (side &lt; &#955;/10) 
+is 1.5 and almost independent of its size, and the effective aperture is therefore
+1.5&#955;<sup>2</sup>/(4&#960;)=0.12&#955;<sup>2</sup>, 
+again almost independent of size.</p>
+<p><strong>Busted!</strong></p>
+<p>He went on: </p>
+<blockquote>However, as a first order of COMPARATIVE approximation, the &quot;area&quot; of a 
+dipole can be considered a square with the edge equal to the length of the 
+dipole. So a ten meter 1/2 wave dipole would have an &quot;aperture area&quot; of about 5 
+meters by five meters or 25 square meters. Again, this is only for comparative 
+purposes, not as an absolute factor.</blockquote>
+<p>Well, the (maximum) gain of a lossless half wave dipole is 1.64,
+A<sub>e</sub>=1.64&#955;<sup>2</sup>/(4&#960;)=0.13&#955;<sup>2</sup>, 
+so at 10m, a half wave dipole (oriented for maximum signal) has an effective aperture of 13m<sup>2</sup>, 
+so much for the poster's first approximation which has +92% error. (The 
+effective aperture of a practical 10m half wave dipole will be slightly less, 
+perhaps 1%, due to conductor loss.) As discussed above, 
+you cannot use a ruler to measure the sides of the effective aperture of a half 
+wave dipole, it is a virtual area.</p>
+<p><strong>Busted!</strong></p>
+<p>In an 
+<a href="http://forums.qrz.com/showthread.php?299344-Total-Copper-Content-revisited-The-Fat-Factor">earlier but related post</a> he treated us to:</p>
+<blockquote>The more copper (or aluminum) you have up in the air, the better your station 
+will work. This is a corollary of the NFL parameter (No Free Lunch).<br><br>Fat 
+dipoles work better than skinny dipoles. I remember hearing this ages ago, but 
+hadn't paid much attention to it until I started working at HIPAS Observatory 
+and HAARP; our findings were also confirmed by the fine work of W4RNL on his 
+second book of Quads. The increase in bandwidth is not the only reason to use 
+fatter antenna elements. It can be consistently demonstrated by measuirement and 
+modelinig, that a fat dipole can have over 1dB of gain over a thin wire dipole.</blockquote>
+<p>Though it is padded with irrelevant details to make a narrative that is 
+swallowed hook line and sinker by the gullible, the claim that a fat dipole can 
+have over 1dB better gain than a thin wire dipole is very misleading. If a 
+half wave dipole for 40m say is constructed of copper conductor that is adequate 
+to withstand high winds, doubling the diameter (ie four times the mass of 
+copper) will make much less than 1dB increase in gain. Later in the thread, he 
+seems to allow that the NEC model on which he based his 1dB claim may be a flawed 
+model.</p>
+<p><strong>Busted!</strong></p>
+<p>And getting carried away with the mistaken concept of capture area:</p>
+<blockquote>Figuring out the OAOS of a long single yagi is a little trickier, but if you 
+were to take the total aperture area of each element, it will have close to the 
+same gain as a loop with the same enclosed area.</blockquote>
+OAOS is the poster's new jargon, <q>Occupied Area of Sky</q>.
+This would imply that capture area and hence gain in a Yagi is simply proportional to the number of elements.
+That is not the case, in the case of long Yagis, gain is a function of boom 
+length provided they have sufficient elements. Adding more than sufficient elements does not 
+signficantly increase gain or capture area, much less increase it proportional 
+to the number of elements.<p><strong>Busted!</strong></p>
+<blockquote>Stay tuned</blockquote>
+Indeed, for more ham insights into antennas, a perspective you are not likely to 
+find in reputable text books.<p>Another poster on QRZ forums...</p>
+<blockquote>
+An example of antenna area is this, A 80 meter dipole has 7000 times the area to 
+be induced with a signal that a 2 meter dipole has yet both work as they should 
+for each band</blockquote>
+<p>
+The effective aperture of two antennas of the same gain is proportional to the 
+wavelength squared, so in this case (80/2)^2=1600, not 7000 as stated.<p><strong>Busted!</strong></p>
+<p>The simple reality is that bigger isn't 
+necessarily better, and appealing explanations are correct simply because they 
+are appealing.</p>
+<p>The quiet acceptance of this nonsense by hams is a sign of the dumbing down 
+of ham radio. Indeed QRZ's Chief Editor
+<a href="http://forums.qrz.com/showthread.php?299841-Total-Copper-Content-Corollary-2-OAOS&amp;p=2260758#post2260758">
+posted</a> his thought that it was a post worthy of QRZ.com forums.</p>
+<h1>Links</h1>
+<ul>
+	<li> IEEE. 1993. IEEE standard definition of terms for antennas - IEEE Std 
+	145-1993. New York: IEEE.</li>
+	<li> <a href="../software/fsc/index.htm">FSC</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>05/06/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>09/06/11</td>
+      <td>Added inline calculator.</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

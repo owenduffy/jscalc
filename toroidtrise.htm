@@ -1,0 +1,253 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<script>
+  MathJax = {
+    loader: {load: ['[tex]/ams']},
+    tex: {inlineMath: [['\\(', '\\)']],packages: {'[+]': ['ams']}},
+    chtml: { displayAlign: 'left' }
+  
+
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate toroid core temperature rise</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+</style>
+<!--#include virtual="/phpinc/ga.htm" -->
+  <base target="_blank">
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js"></script>
+<script src="fmin.min.js"></script>
+
+<script>
+/*
+Copyright: 2022 Owen Duffy. All rights reserved.
+*/
+
+id='toroidtrise.htm';
+
+function magidisplay(){
+thing=document.getElementById('resultlabel')
+if(document.getElementById('porttype').selectedIndex==0){
+  thing.firstChild.innerHTML="Temperature difference (&deg;C)"
+  }
+else{
+  thing.firstChild.innerHTML="Power (W)"
+  }
+}
+
+function calc_f(){
+//T: temperature (C)
+//t: time (s)
+sa=parseFloat(frmCalc.sa.value);
+port=parseFloat(frmCalc.port.value);
+exp=parseFloat(frmCalc.exp.value);
+gth0=parseFloat(frmCalc.gth0.value);
+c=parseFloat(frmCalc.c.value);
+m=parseFloat(frmCalc.m.value);
+switch(frmCalc.porttype.selectedIndex){
+  case 0:
+  p=port
+  result=Math.pow(port/sa/gth0,exp);
+  T=result
+  break;
+  case 1:
+  T=port
+  result=Math.exp(Math.log(port)/exp)*sa*gth0;
+  p=result
+  break;
+}
+//estimate thermal time constant tc
+frmCalc.tc.value="";
+if(!isNaN(m) && !isNaN(c)){
+  //find slope of T near t=0
+  tc=T*c*m/p
+  frmCalc.tc.value=tc.toPrecision(3);
+}
+
+frmCalc.result.value=result.toPrecision(3);
+}
+
+function rst(){
+magidisplay()
+frmCalc.result.value="";
+frmCalc.tc.value="";
+}    
+
+function load_ex1(frmCalc){
+  frmCalc.title.value="5943003801 (FT240-43) in free air";
+  frmCalc.porttype.selectedIndex=0;
+  frmCalc.port.value="10";
+  frmCalc.sa.value="0.007712";
+  frmCalc.exp.value="0.833";
+  frmCalc.gth0.value="6.33";
+  frmCalc.c.value="750";
+  frmCalc.m.value="0.106";
+  return calc_f(frmCalc);
+  }
+
+</script>
+
+<body onload="magidisplay()">
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate toroid core temperature rise</h1>
+<p>This calculator estimates the temperature rise of a toroidal ferrite or 
+powdered iron core, evaluating the expression \(\Delta 
+T=(\frac{P}{G_{th0}A})^{0.833}\).</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+        <tr>
+        <td style="width: 312px">
+        <select size="1" name="porttype" "tabindex="2" style="width: 171px" id="porttype" onclick="magidisplay(this.form)" onfocus="rst(this.form)" >
+        <option selected="">Power (W)</option>
+        <option>Temperature difference (&deg;)</option>
+        </select>
+        </td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="port" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="2" type="text"></td>
+        </tr>
+		<tr>
+        <td style="width: 312px">Surface area (m^2)</td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="sa" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="3" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 312px"><span lang="en-au">Exponent</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="exp" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="4" type="text" value="0.833"></td>
+        </tr>
+        <tr>
+        <td style="width: 312px">G<sub>th0</sub> (W/m^2/K)</td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="gth0" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="5" type="text" value="10"></td>
+        </tr>
+        <tr>
+        <td style="width: 312px">Core specific heat capacity (J/kg/K)</td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="c" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="5" type="text" value="750"></td>
+        </tr>
+        <tr>
+        <td style="width: 312px">Core mass (kg)</td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="m" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="5" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="2">
+		<input value="Calculate" onclick="calc_f();" type="button" tabindex="6" >&nbsp;&nbsp; 
+		<input
+ value="Example 1" name="E1" onclick="return load_ex1(this.form)"
+ type="button" tabindex="11">&nbsp;&nbsp; 
+		<input
+ value="Reset" name="R1" onclick="return rst(this.form)"
+ type="reset" tabindex="16">&nbsp; &nbsp;&nbsp; &nbsp;v1.04</td>
+      </tr>
+      <tr>
+        <td colspan="1" id="resultlabel" style="width: 312px"><span>P or T</span></td>
+		<td><input name="result" value="" size="20" maxlength="80" readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td colspan="1" id="resultlabel" style="width: 312px">
+		<span style="color: rgb(0, 0, 0); font-family: &quot;Times New Roman&quot;; font-size: medium; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;">
+		&#964; </span>(s)</td>
+		<td>
+		<input name="tc" value="" size="20" maxlength="80" readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+<p>A popular method is to use exponent 0.833, and Gth0 10W/m^2/K, empirically 
+derived but in research I have not found a basis document.</p>
+<p>Snelling's Fig 9.1 curve for 75mm body convection + radiation infers exponent 0.833 
+and Gth0 6.33W/m^2/K. Smaller bodies have higher G<sub>th0</sub>, up to 10 for very small 
+bodies. Good for up to 100&deg;
+<span style="color: rgb(31, 31, 31); font-family: &quot;Google Sans&quot;, Arial, sans-serif; font-size: 14px; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">
+&#916;</span>T.</p>
+<p>The temperature / time curve can be approximated as an exponential curve \(\Delta 
+T=\Delta T_\infty (1-e^{\frac{-t}{\tau}})\), and the time constant
+<span style="color: rgb(0, 0, 0); font-family: &quot;Times New Roman&quot;; font-size: medium; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; background-color: rgb(255, 255, 255); text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial; display: inline !important; float: none;">
+&#964;</span> is 
+of interest. This version contains an experimental feature to make an 
+estimate of the time constant from the input data if Specific Heat Capacity and 
+core Mass are supplied. </p>
+
+<h1>References / links</h1>
+<ul>
+	<li>Snelling, E C. 1969. Soft ferrites properties and applications. Iliffe books 
+	1969.</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>18/03/2021</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>15/11/2022</td>
+      <td>Added TRise input option.</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>04/07/2025</td>
+      <td>Revised defaults.</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>08/07/2025</td>
+      <td>Added time constant.</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

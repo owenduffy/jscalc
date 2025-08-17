@@ -1,0 +1,203 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Folded dipole step up ratio calculator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+
+function acosh(z){
+//return 1;
+return(2*Math.log(Math.sqrt((z+1)/2)+Math.sqrt((z-1)/2)));
+}
+
+function calc_u(){
+d=Math.abs(frmCalc.d.value);
+D=Math.abs(frmCalc.D.value);
+S=Math.abs(frmCalc.S.value);
+
+//SU = [1 + cosh-1( (4S2-D2+d2)/(4Sd) )/ cosh-1( (4S2+D2-d2)/(4SD) ) ]2  
+alpha=acosh((4*S*S-D*D+d*d)/(4*S*d))/acosh((4*S*S+D*D-d*d)/(4*S*D));
+zsur=Math.pow((1+alpha),2);
+
+
+frmCalc.alpha.value=alpha.toFixed(2);
+frmCalc.alpha1.value=(alpha+1).toFixed(2);
+frmCalc.zsur.value=zsur.toFixed(2);
+//Zo = (376.73/2p) cosh-1( (4S2-D2-d2)/(2Dd) ) 
+
+z0=60*acosh((4*S*S-D*D-d*d)/(2*D*d));
+frmCalc.z0.value=z0.toFixed(1);
+}
+
+
+function rst(){
+frmCalc.alpha.value="";
+frmCalc.alpha1.value="";
+frmCalc.zsur.value="";
+frmCalc.z0.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Folded dipole step up ratio calculator</h1>
+<p>***DRAFT***</p>
+<p>This calculator finds the step up ratio of a simple two conductor folded 
+dipole with main elements of diameter d and D, and S centre to centre spacing. 
+Element d is the one with the feed point terminals.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td style="width: 209px"><strong>Inputs:</strong></td>
+        <td style="width: 80px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 209px">d (mm):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="d" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 209px">D (mm):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="D" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 209px">S (mm):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="S" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="4" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2"><input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="6" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 209px">&#945; (Balanis' current ratio):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="alpha" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 209px">&#945;+1:</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="alpha1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 209px">Z step up ratio ((&#945;+1)<sup>2</sup>):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="zsur" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+      <tr>
+        <td style="width: 209px">Z<sub>0</sub> (&#937;):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="z0" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. It uses a formula that ignores the effect of each 
+conductor on the flux distribution due to current in the other conductor, so it 
+is an approximation (which falls down as the conductors are made relatively 
+close). It also assumes that both conductors are immersed in an identical 
+electric field gradient, and assumption that fails where S is large 
+electrically. Dielectric is assumed to be a vacuum (air is well approximated).</p>
+<p>The dimension units are shown in mm, but they can be any consistent units.</p>
+<p>&#945; is the ratio of current in the main conductor to the current in the gamma 
+arm, both at the feed end of the gamma arm. &#945;+1 is the ratio of the current in 
+the centre of a plain dipole to the current into the gamma arm (for the same 
+radiated power).</p>
+<p>The same step up ratio applies to a T match and Gamma match. Z<sub>0</sub> is 
+the characteristic impedance of the air spaced conductors, useful for design of 
+Gamma and T matches, or to calculate the stubs shunting a folded dipole feed 
+point.</p>
+<h1>Links</h1>
+<ul>
+	<li>Balanis, C. 1997. Antenna theory - analysis and design 2nd ed. John 
+	Wiley &amp; sons New York.</li>
+	<li>Healey, D. Apr 1969. An examination of the gamma match In QST Apr 1969.</li>
+	<li>Tolles, H. 1973. How to design gamma matching networks In 73 Magazine 
+	May 1973.</li>
+</ul>
+<p>&nbsp;</p>
+<ul>
+	<li><a href="../antenna/FoldedDipole/index.htm">Folded Half Wave Dipole</a></li>
+	<li><a href="../antenna/GammaMatch/gbs.htm">Designing a Gamma match using a Smith chart</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>09/10/2013</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

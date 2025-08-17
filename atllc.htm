@@ -1,0 +1,466 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<script>
+  MathJax = {
+    loader: {load: ['[tex]/ams']},
+    tex: {inlineMath: [['\\(', '\\)']],packages: {'[+]': ['ams']}},
+    chtml: { displayAlign: 'left' }
+  
+
+  };
+  </script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta content="text/html;charset=ISO-8859-1" http-equiv="Content-Type">
+  <link rel="stylesheet" href="calc.css" type="text/css">
+  <title>RF Arbitrary Transmission Line Loss Calculator</title>
+  <script type="text/javascript">
+<!-- Begin code
+id='$Id: atllc.htm 655 2011-10-09 00:19:40Z owen $';
+
+if(top!=self) top.location.href=self.location.href
+// End code -->
+  </script>
+  <script type="text/javascript">
+<!--
+var resultwin=null;
+var reswinname;
+now=new Date();
+reswinname='tllcr-'+now.getTime();
+
+function magidisplay(){
+if(document.getElementById('idmagtype').selectedIndex==0){
+  document.getElementById('lc').style.display = 'table-row';
+  document.getElementById('ld').style.display = 'table-row';
+  document.getElementById('k0').style.display = 'none';
+  document.getElementById('k1').style.display = 'none';
+  document.getElementById('k2').style.display = 'none';
+  }
+else{
+  document.getElementById('lc').style.display = 'none';
+  document.getElementById('ld').style.display = 'none';
+  document.getElementById('k0').style.display = 'table-row';
+  document.getElementById('k1').style.display = 'table-row';
+  document.getElementById('k2').style.display = 'table-row';
+  }
+}
+
+function B1click(form){
+if(form.newwin.checked){
+  resultwin=null;
+  now=new Date();
+  reswinname='tllcr-'+now.getTime();
+  }
+form.target=reswinname;
+//this doesn't work in explorer <5.5
+//  if(resultwin==undefined || resultwin.closed)
+  if(resultwin==null || resultwin.closed)
+    resultwin=window.open('',reswinname,'resizable=yes,scrollbars=yes,width=760,height=550');
+  resultwin.focus();
+  form.submit();
+  return true;
+  }
+
+function load_ex1(form){
+  form.ro.value=105;
+  form.vf.value=0.66;
+  form.cl.value=0.01;
+  form.dl.value=0.001;
+  form.length.value=0.5;
+  form.units.selectedIndex=1;
+  form.frequency.value=14;
+  form.MismatchType.selectedIndex=1;
+  form.Mismatch.value="70+j0";
+  form.title.value="Calculating Zin from Zload"
+  return B1click(form);
+  }
+  
+function onload(){
+  magidisplay();
+}  
+
+//-->
+  </script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body onload="magidisplay()">
+<!--#include virtual="/phpinc/header.htm" -->
+
+<h1 class="Title">RF Arbitrary Transmission Line Loss Calculator</h1>
+<h2>Calculator input form</h2>
+<form method="post" name="f1" action="atllcr.php" target="zz" >
+  <div align="left">
+  <table class="FormTableInner" width="747">
+    <tbody>
+      <tr>
+        <td align="right" width="345">Ro:</td>
+        <td width="355"><font face="Arial">
+		<input name="ro" size="12" tabindex="1" type="text" value="50"></font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345">vf:</td>
+        <td width="355"><font face="Arial">
+		<input name="vf" size="12" tabindex="2" type="text" value="1"></font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345">Loss type:</td>
+        <td width="355"><font face="Arial">
+        <select size="1" name="LossType" tabindex="2" style="width: 174px" onclick="magidisplay(this.form)" id="idmagtype">
+        <option selected="">Loss/m</option>
+        <option>k0, k1, k2</option>
+        </select></font></td>
+      </tr>
+      <tr id="lc">
+        <td align="right" width="345">Conductor loss (dB/m):</td>
+        <td width="355"><font face="Arial">
+		<input name="cl" size="12" tabindex="3" type="text"></font></td>
+      </tr>
+      <tr id="ld">
+        <td align="right" width="345">Dielectric loss (dB/m):</td>
+        <td width="355"><font face="Arial">
+		<input name="dl" size="12" tabindex="4" type="text"></font></td>
+      </tr>
+      <tr id="k0">
+        <td align="right" width="345">k0:</td>
+        <td width="355"><font face="Arial">
+		<input name="k0" size="12" tabindex="3" type="text"></font></td>
+      </tr>
+      <tr id="k1">
+        <td align="right" width="345">k1:</td>
+        <td width="355"><font face="Arial">
+		<input name="k1" size="12" tabindex="3" type="text"></font></td>
+      </tr>
+      <tr id="k2">
+        <td align="right" width="345">k2:</td>
+        <td width="355"><font face="Arial">
+		<input name="k2" size="12" tabindex="4" type="text"></font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345"><font face="Arial">Length:</font></td>
+        <td width="355"><font face="Arial">
+		<input name="length" size="5" tabindex="5" value="100" type="text">
+        <select size="1" name="units" tabindex="6">
+        <option value="m">metres</option>
+        <option value="wl">wavelengths</option>
+        <option value="deg">degrees</option>
+        <option value="ps">picoseconds</option>
+        </select>
+        </font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345"><font face="Arial">Frequency:</font></td>
+        <td width="355"><font face="Arial">
+		<input name="frequency" size="5" tabindex="7" value="10" type="text"> MHz</font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345">
+        <p align="right"><font face="Arial">Mismatch:&nbsp;
+        <select size="1" name="MismatchType" tabindex="8">
+        <option selected="selected">None</option>
+        <option>Zload</option>
+        <option>Yload</option>
+        <option>Zin</option>
+        <option>GAMMAload</option>
+        <option>Yin</option>
+        <option>GAMMAin</option>
+        <option>Source end VSWR</option>
+        <option>Midpoint VSWR</option>
+        <option>Load end VSWR</option>
+        <option>Load end VSWR - bad case Zload</option>
+        </select>
+        </font></p>
+        </td>
+        <td width="355"><font face="Arial">
+		<input name="Mismatch"
+ size="30" tabindex="9" type="text"></font></td>
+      </tr>
+      <tr>
+        <td align="right" width="345"><font face="Arial">Title:</font></td>
+        <td width="355"><font face="Arial">
+		<input name="title" size="47"
+ tabindex="10" type="text"></font></td>
+      </tr>
+      <tr>
+        <td width="345">
+        <p align="right">No symbols in output:</p>
+        </td>
+        <td width="355">
+		<input name="ascii" value="ON" tabindex="11"
+ type="checkbox"> </td>
+      </tr>
+      <tr>
+        <td width="345">
+        <p align="right">New results window for each calc:</p>
+        </td>
+        <td width="355">
+		<input name="newwin" value="ON" tabindex="12"
+ type="checkbox"> </td>
+      </tr>
+      <tr>
+        <td width="345">
+        <p align="right">Long output:</p>
+        </td>
+        <td width="355">
+		<input name="longout" value="ON" tabindex="13"
+ type="checkbox"> </td>
+      </tr>
+        <tr>
+        <td width="345">
+        <p align="right">Use Lint:</p>
+          </td>
+        <td width="355">
+		<font face="Arial">
+        <select size="1" name="lint" tabindex="14">
+        <option selected="" value="0">0</option>
+		<option value="1">1</option>
+		<option value="2">2</option>
+        </select></font></td>
+        </tr>
+      <tr>
+        <td width="345"><font face="Arial, Helvetica">
+		<input
+ value="Example 1" name="B3" onclick="return load_ex1(this.form)"
+ type="button" tabindex="17"> </font></td>
+        <td width="355">
+		<input value="Calculate" name="B1"
+ onclick="return B1click(this.form)" tabindex="15" type="submit"><input
+ value="Reset" name="B2" tabindex="16" type="reset"> </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</form>
+<p><a href="tllch.htm" target="_blank">TLLC Help</a></p>
+<p>There is a suite of related transmission line loss calculators:</p>
+<ul>
+	<li><a href="atllc.htm" target="_blank">RF Arbitrary Transmission Line Loss 
+	Calculator</a></li>
+	<li><a href="cllc.htm" target="_blank">RF Coaxial Transmission Line Loss 
+	Calculator</a></li>
+	<li><a href="tllc.php" target="_blank">RF Transmission Line Loss Calculator</a></li>
+	<li><a href="twllc.htm" target="_blank">RF Two Wire Transmission Line Loss 
+	Calculator</a></li>
+</ul>
+<h2>Overview</h2>
+<p>This calculator computes the matched line loss for a transmission
+line using
+a model calibrated from supplied Ro, vf, k1 and k2 (explained below). It also gives an estimate of the mismatched loss if
+the
+mismatch is specified. Mismatch can be specified as:</p>
+<ul>
+  <li>the impedance at the load end of the line;</li>
+  <li>the admittance at the load end of the line;</li>
+  <li>the impedance looking into the line from the source;</li>
+  <li>the admittance looking into the line from the source;</li>
+  <li>the VSWR at the source end of the line;</li>
+  <li>the VSWR at the midpoint of the line; or</li>
+  <li>the VSWR at the load end of the line; or</li>
+  <li>the load end VSWR - bad case Zload (Zload=Zo/VSWR).</li>
+</ul>
+<p>The calculation of loss using VSWR is an approximation that is
+reasonably
+accurate on long lines with low VSWR and low loss. The methods using
+the
+impedance of the load or looking into the line produce accurate
+answers, and are
+the only way to get reasonably accurate answers with high VSWR or short
+lines.</p>
+<p>The model used for matched line loss in a length of line is:</p>
+<p>\[Loss=(k_0+k_1 \sqrt f + k_2 f)l\]</p>
+<p>
+<table border="0" cellpadding="5" cellspacing="5" width="314">
+  <tbody>
+    <tr>
+      <td align="right" width="65">Where</td>
+      <td align="right" width="51">Loss =</td>
+      <td width="138">loss per unit length</td>
+    </tr>
+    <tr>
+      <td align="right" width="65"><br>
+      </td>
+      <td align="right" width="51">f =</td>
+      <td width="138">frequency</td>
+    </tr>
+    <tr>
+      <td align="right" width="65"><br>
+      </td>
+      <td align="right" width="51">k1 =</td>
+      <td width="138">constant</td>
+    </tr>
+    <tr>
+      <td align="right" width="65"><br>
+      </td>
+      <td align="right" width="51">k2 =</td>
+      <td width="138">constant</td>
+    </tr>
+    <tr>
+      <td align="right" width="65"><br>
+      </td>
+      <td align="right" width="51">l =</td>
+      <td width="138">length</td>
+    </tr>
+  </tbody>
+</table>
+<p>The calculator also computes an estimate of the complex
+characteristic
+impedance implied by the loss model, nominal Ro, and velocity factor
+using an
+RLGC model. The model assumes:</p>
+<ul>
+  <li>R is proportional to square root of frequency;</li>
+  <li>L is constant;</li>
+  <li>G is proportional to frequency; and</li>
+  <li>C is constant.</li>
+</ul>
+<p>These are reasonable assumptions for most practical
+transmission lines with homogenous conductors down to perhaps 100kHz depending 
+on line construction.
+Transmission
+lines that use conductors that are not homogenous, eg copper clad
+steel, silver
+plated copper clad steel, will not conform to the loss model at low
+frequencies
+where the outer layer of the conductor is less than a few skin depths
+in
+thickness. The calculator shows the lowest frequency on which the loss
+model is
+based (<b>Loss model source data frequency range</b>), and results at
+or above that frequency should be reasonably accurate.
+Results may be usable below that frequency depending on the cable
+construction,
+for example the loss model for a generic RG6 cable based on data above
+20MHz may
+be quite usable for lower frequency predictions provided the centre
+conductor is
+copper or has sufficient copper thickness. (See the <a
+ href="#NoteModellingLoss">notes
+on modelling loss</a>.)</p>
+<p>ATLLC does not attempt to model the transition region between DC and 
+frequencies where developed skin effect is fully developed.</p>
+<p>Fig 1
+shows the (RLGC) modelled loss (red line) against the data points used
+for the
+regression (blue diamonds) for Belden 8262 (RG58C/U type coaxial line).</p>
+<p>Fig 2 shows the modelled Ro (resistive component of Zo) of
+Belden 8262 against frequency.</p>
+<div align="center">
+<center>
+<table border="2" cellpadding="0" cellspacing="5">
+  <caption>Fig 2: Belden 8262 modelled Ro vs Frequency</caption> <tbody>
+    <tr>
+      <td><img src="tllc-f02.gif" border="0" alt="Fig 2"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>Fig 3 shows the modelled Xo (reactive component of Zo)
+Belden 8262 against frequency.</p>
+<div align="center">
+<center>
+<table border="2" cellpadding="0" cellspacing="5">
+  <caption>Fig 3: Belden 8262 modelled Xo vs Frequency</caption> <tbody>
+    <tr>
+      <td><img src="tllc-f03.gif" border="0" alt="Fig 3"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<h2>Implementation</h2>
+<p>The calculator involves this page and a results page which are
+written in php
+and include some java scripting.Notes</p>
+<h3><a name="NoteModellingLoss">Modelling losses</a></h3>
+<h4>R</h4>
+<p>R is the series resistance in the conductors and is subject to skin
+effect.
+The model assumes that R is proportional to the square root of
+frequency
+(R=k1*f^0.5) which is a reasonable assumption where the conductor is
+homogenous
+to a depth of a couple of times the skin depth. That assumption may not
+be valid
+at very low frequencies for plated conductors (tinned copper, copper
+plated
+steel), laminated or clad conductors (copper clad aluminium,
+copperweld).</p>
+<h4>G</h4>
+<p>G is the shunt admittance and is usually considered to be a result
+of loss in
+the dielectric material. The model assumes that G is proportional to
+frequency
+(R=k2*f) which is a reasonable assumption for most dielectrics used for
+low loss
+cables. Ideally, G would depend on the permittivity (&#949;) and dielectric
+factor (D or tan(&#948;)), however it seems that modelled G is sometimes
+higher than that which suggests some other contribution to G. The
+dielectrics
+used for low loss cables have typically very low losses, dielectric
+loss factor
+is a very small number and anecdotally,&nbsp; is sensitive to quality
+in the
+manufacture process.&nbsp;</p>
+<h3>Mismatched loss</h3>
+<p>Mismatched loss or loss due to standing waves can be determined
+accurately
+knowing the propagation constant (&#947;) of the line&nbsp;and the complex
+reflection coefficient (&#915;) at a known point on the line. An
+approximation
+of the mismatch loss can be made using the propagation constant (&#947;) and
+VSWR (which depends only on the magnitude of the complex
+reflection coefficient (&#915;) that is reasonably accurate only on medium
+length lines with low
+VSWR and low loss.</p>
+<h3>Using k1 and k2 in other programs</h3>
+      <p>Many other programs use the same type of model for transmission line 
+	  loss. When mismatch=None, the calculator displays the values of k1 and k2 
+	  based on distance in metres and frequency in Hz, and C1 and C2 based on 
+	  metres and GHz.</p>
+      <p>To use the values of k1 and k2 in other calculators, you may need to 
+	  adjust the values.</p>
+<h3>Errors</h3>
+<p>The calculator works with precision greater than the probable
+accuracy of the
+model or the source data. The results can be no better than the
+accuracy of the
+source data.</p>
+<p>The calculator derives an RLGC model from the loss data, and all
+calculated
+values are derived consistently from that RLGC model.</p>
+<p>The accuracy of the modelling technique depends on compliance with
+the stated
+assumptions and the accuracy of the specified data.</p>
+<p>Transmission line manufacturing tolerances are the most likely cause
+of the
+greatest error for new transmission lines, and for those that have been
+in
+service, degradation (eg ingress of water, contamination of dielectric,
+physical
+distortion, stretching, crushing etc) is a potential further source of
+significant error.</p>
+<h3>Results window</h3>
+<p>Results are returned in a separate window. Each instance of the
+calculator
+uses its own output window, so different scenarios can be explored in
+separate
+browser instances of the calculator and they will return results in
+separate
+results windows. The "New results window for each calc" switch on the
+calculator form will force new results into a new results window. If
+the
+calculator window is refreshed, results will be written to a new
+results window.</p>
+<h2>Examples</h2>
+<p>See <a href="atllcEx.htm">ATLLC Examples</a>.</p>
+<hr>
+<p><font face="Arial">V1.01. Use at your own risk, not warranted for
+any
+purpose. Do not depend on any results without independent verification.</font>
+
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

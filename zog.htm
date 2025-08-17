@@ -1,0 +1,424 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <script>
+  MathJax = {
+    tex: {inlineMath: [['\\(', '\\)']]},
+    chtml: { displayAlign: 'left' }
+  };
+  </script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate Zo and gamma</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  .auto-style7 {
+	  text-align: left;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript"></script>
+<script language="JavaScript" src="parsecomplex.js?v=".filemtime("parsecomplex.js") type="text/javascript"></script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+
+function calc(){
+c0=299792458;
+pi=4*Math.atan(1);
+log10=Math.log(10);
+z25=new Complex(25,0);
+z50=new Complex(50,0);
+z100=new Complex(100,0);
+k=Math.trunc(Math.abs(frmCalc.k.value));
+frmCalc.k.value=k.toFixed(0);
+
+parsecomplex(frmCalc.shortr,frmCalc.shorti)
+shortr=1.0*frmCalc.shortr.value;
+frmCalc.shorti.value=frmCalc.shorti.value.replace(/(?:\+j)|(\-)j/,"$1")
+shorti=1.0*frmCalc.shorti.value
+zsc=new Complex(shortr,shorti);
+
+if(frmCalc.short.selectedIndex==1){
+  zsc=new Complex(shortr*Math.cos(shorti/180*pi),shortr*Math.sin(shorti/180*pi));
+  }
+if(frmCalc.short.selectedIndex==2){
+  zsc=new Complex(shortr*Math.cos(shorti),shortr*Math.sin(shorti));
+  }
+if(frmCalc.short.selectedIndex==3){
+  zsc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zsc),Complex.subtract(Complex.one,zsc)));
+  }
+if(frmCalc.short.selectedIndex==4){
+  zsc=new Complex(shortr*Math.cos(shorti/180*pi),shortr*Math.sin(shorti/180*pi));
+  zsc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zsc),Complex.subtract(Complex.one,zsc)));
+  }
+if(frmCalc.short.selectedIndex==5){
+  zsc=new Complex(shortr*Math.cos(shorti),shortr*Math.sin(shorti));
+  zsc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zsc),Complex.subtract(Complex.one,zsc)));
+  }
+if(frmCalc.short.selectedIndex==6){
+  if(shortr>0)shortr=NaN;
+  shortr=Math.pow(10,shortr/20);
+  zsc=new Complex(shortr*Math.cos(shorti/180*pi),shortr*Math.sin(shorti/180*pi));
+  zsc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zsc),Complex.subtract(Complex.one,zsc)));
+  }
+if(frmCalc.short.selectedIndex==7){
+  if(shortr>0)shortr=NaN;
+  shortr=Math.pow(10,shortr/20);
+  zsc=new Complex(shortr*Math.cos(shorti),shortr*Math.sin(shorti));
+  zsc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zsc),Complex.subtract(Complex.one,zsc)));
+  }
+
+parsecomplex(frmCalc.openr,frmCalc.openi)
+openr=1.0*frmCalc.openr.value;
+frmCalc.openi.value=frmCalc.openi.value.replace(/(?:\+j)|(\-)j/,"$1")
+openi=1.0*frmCalc.openi.value
+zoc=new Complex(openr,openi);
+
+if(frmCalc.open.selectedIndex==1){
+  zoc=new Complex(openr*Math.cos(openi/180*pi),openr*Math.sin(openi/180*pi));
+  }
+if(frmCalc.open.selectedIndex==2){
+  zoc=new Complex(openr*Math.cos(openi),openr*Math.sin(openi));
+  }
+if(frmCalc.open.selectedIndex==3){
+  zoc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zoc),Complex.subtract(Complex.one,zoc)));
+  }
+if(frmCalc.open.selectedIndex==4){
+  zoc=new Complex(openr*Math.cos(openi/180*pi),openr*Math.sin(openi/180*pi));
+  zoc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zoc),Complex.subtract(Complex.one,zoc)));
+  }
+if(frmCalc.open.selectedIndex==5){
+  zoc=new Complex(openr*Math.cos(openi),openr*Math.sin(openi));
+  zoc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zoc),Complex.subtract(Complex.one,zoc)));
+  }
+if(frmCalc.open.selectedIndex==6){
+  if(openr>0)openr=NaN;
+  openr=Math.pow(10,openr/20);
+  zoc=new Complex(openr*Math.cos(openi/180*pi),openr*Math.sin(openi/180*pi));
+  zoc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zoc),Complex.subtract(Complex.one,zoc)));
+  }
+if(frmCalc.open.selectedIndex==7){
+  if(openr>0)openr=NaN;
+  openr=Math.pow(10,openr/20);
+  zoc=new Complex(openr*Math.cos(openi),openr*Math.sin(openi));
+  zoc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zoc),Complex.subtract(Complex.one,zoc)));
+  }
+
+zo=Complex.multiply(zsc,zoc);
+zo=zo.sqrt();
+frmCalc.gammam.value="***";
+frmCalc.mll.value="***";
+frmCalc.vf.value="***";
+
+ll=1.0*frmCalc.ll.value;
+if(ll>0 && zsc.r>1e-99 && zoc.r>1e-99){
+  gamma=Complex.divide(zsc,zoc);
+  gamma=gamma.sqrt();
+  gamma=Complex.divide(Complex.add(Complex.one,gamma),Complex.subtract(Complex.one,gamma));
+  gamma=gamma.log();
+  gamma.x=gamma.x+2*pi*k;
+  if(gamma.x<0){
+    k=k+1;
+    frmCalc.k.value=k.toFixed(0);
+    gamma.x=gamma.x+2*pi*k;
+    }
+  gamma=Complex.divide(gamma,new Complex(2*ll,0));
+  mll=gamma.r*20*Math.log(Math.exp(1))/Math.log(10);
+  frmCalc.mll.value=mll.toPrecision(4);
+  if(gamma.x<0.0){
+    frmCalc.gammam.value=gamma.r.toPrecision(4)+"-j"+Math.abs(gamma.x).toPrecision(4);
+    }
+  else{
+    frmCalc.gammam.value=gamma.r.toPrecision(4)+"+j"+Math.abs(gamma.x).toPrecision(4);
+    }
+  }
+
+if(zo.x<0.0){
+  frmCalc.zor.value=zo.r.toPrecision(4)+"-j"+Math.abs(zo.x).toPrecision(4);
+  }
+else{
+  frmCalc.zor.value=zo.r.toPrecision(4)+"+j"+Math.abs(zo.x).toPrecision(4);
+  }
+fr=Math.abs(frmCalc.fr.value);
+if(fr>0){
+  fr=
+  wl=c0/fr/1e6;
+  vf=2*pi/gamma.x/wl;
+  frmCalc.vf.value=vf.toPrecision(3)
+  }
+}
+
+function rst(){
+frmCalc.zor.value="";
+frmCalc.gammam.value="";
+frmCalc.mll.value="";
+frmCalc.vf.value="";
+}    
+
+function load_ex1(form){
+form.reset();
+form.title.value="Example 1: RG6 CCS @ 1.87MHz";
+form.short.selectedIndex=4;
+form.open.selectedIndex=4;
+form.shortr.value=0.839212367;
+form.shorti.value=-10.778651476;
+form.openr.value=0.673538907;
+form.openi.value=156.130264879;
+form.ll.value=35;
+form.k.value=0;
+form.fr.value=1.87;
+return calc(form);
+}
+
+function load_ex2(form){
+form.reset();
+form.title.value="Example 2: PVC / copper speaker twin 0.22mm^2 @ 40.53MHz";
+form.short.selectedIndex=3;
+form.open.selectedIndex=3;
+form.shortr.value=9.515761137e-01;
+form.shorti.value=2.250379920e-01;
+form.openr.value=-8.113385737e-02;
+form.openi.value=-8.948175311e-01;
+form.ll.value=1;
+form.k.value=0;
+form.fr.value=40.53;
+return calc(form);
+}
+
+function load_ex3(form){
+form.reset();
+form.title.value="Example 3: C4510404 RG11 CCS @ 3.6MHz";
+form.short.selectedIndex=3;
+form.open.selectedIndex=3;
+form.shortr.value=0.2997615;
+form.shorti.value=-0.4999017;
+form.openr.value=0.2217641;
+form.openi.value=0.5041815;
+form.ll.value=305;
+form.k.value=9;
+form.fr.value=3.6086957;
+return calc(form);
+}
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate Zo and gamma</h1>
+<p>This calculator calculates Zo and &#947; from Zsc and Zoc of a line section 
+of known length.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="4"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="4">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 121px">&nbsp;</td>
+        <td>&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		Real /magnitude</td>
+        <td style="width: 130px" class="auto-style7">
+		Imaginary / angle</td>
+      </tr>
+        <tr>
+        <td style="width: 121px">Short circuit</td>
+        <td><font face="Arial">
+        <select size="1" name="short" tabindex="5" style="width: 120px" onfocus="rst(this.form)">
+        <option>a+jb</option>
+        <option>r,&#952;(&deg;)</option>
+        <option>r,&#952;(&#7580;)</option>
+        <option> S11 Real,Imaginary</option>
+        <option> S11 &#961;,&#952;(&deg;)</option>
+        <option> S11 &#961;,&#952;(&#7580;)</option>
+        <option> S11 &#961;(dB),&#952;(&deg;)</option>
+        <option> S11 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="shortr" size="50" maxlength="60" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        <td style="width: 130px" class="auto-style7">
+		<input name="shorti" value="" size="25" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="7" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 121px">Open circuit</td>
+        <td><font face="Arial">
+        <select size="1" name="open" tabindex="8" style="width: 120px" onfocus="rst(this.form)">
+        <option>a+jb</option>
+        <option>r,&#952;(&deg;)</option>
+        <option>r,&#952;(&#7580;)</option>
+        <option> S11 Real,Imaginary</option>
+        <option> S11 &#961;,&#952;(&deg;)</option>
+        <option> S11 &#961;,&#952;(&#7580;)</option>
+        <option> S11 &#961;(dB),&#952;(&deg;)</option>
+        <option> S11 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="openr" size="50" maxlength="60" onfocus="rst(this.form)"
+ tabindex="9" type="text" ></td>
+        <td style="width: 130px" class="auto-style7">
+		<input name="openi" value="" size="25" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="10" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 121px">Line length (m)</td>
+        <td>
+		<input name="ll" size="10" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="11" type="text" style="height: 22px">&nbsp;&nbsp; </td>
+        <td style="width: 126px">
+		&nbsp;</td>
+        <td style="width: 130px" class="auto-style7">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 121px">k</td>
+        <td>
+		<input name="k" size="10" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="12" type="text" style="height: 22px" value="0"></td>
+        <td style="width: 126px">
+		&nbsp;</td>
+        <td style="width: 130px" class="auto-style7">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 121px">Frequency (MHz)</td>
+        <td>
+		<input name="fr" size="10" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="13" type="text" style="height: 22px"></td>
+        <td style="width: 126px">
+		&nbsp;</td>
+        <td style="width: 130px" class="auto-style7">
+		&nbsp;</td>
+        </tr>
+      <tr>
+        <td colspan="4">
+		<input value="Calculate"
+ onclick="calc();" type="button" tabindex="14" >&nbsp; 
+		<input type="button"
+value="Example 1" name="B4" onclick="return load_ex1(this.form)" tabindex="15" />&nbsp; 
+		<input type="button"
+value="Example 2" name="B5" onclick="return load_ex2(this.form)" tabindex="16" />&nbsp; 
+		<input type="button"
+value="Example 3" name="B6" onclick="return load_ex3(this.form)" tabindex="17" /></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 121px">Zo (&#937;)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="zor" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td style="width: 121px">
+		&#947; (Note 1)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="gammam" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td style="width: 121px">MLL (dB/m)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="mll" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td style="width: 121px">VF</td>
+        <td class="auto-style7" colspan="2">
+		<input name="vf" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<p>Beware: randomly chosen spot values expose the result to effects of 
+measurement noise, be mindful of measurement noise.</p>
+<p>Note 1: The solution for &#947; involves the log of a complex number \(r \angle 
+\theta\) which is one of the many possible values \(ln(r) + j \left(\theta + 2 
+\pi k \right)\) for non-negative integer k. Conveniently, the real part &#945; is 
+simply \(ln(r) \) and the real part of &#947;&nbsp;is the matched line attenuation in Np/m 
+which can be scaled to dB/m. The value given is the kth solution.</p>
+<p>Example 1 is from a sweep of a RG6 CCS cable, data @ 1.87MHz extracted from the 
+saved .s1p files.</p>
+<p>Example 2 is from a sweep of speaker twin, data @ 40.53MHz extracted from the 
+saved .s1p files.</p>
+<p>Example 3 is from a sweep of Commscope C4510404 RG-11 CCS, data @ 3.6MHz extracted from the 
+saved .s1p files.</p>
+<h1>Links</h1>
+<ul>
+	<li>&nbsp;</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>02/01/2018</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

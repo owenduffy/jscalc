@@ -1,0 +1,282 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers</title>
+<link rel="stylesheet" type="text/css" hrefcss/default.css" />
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+
+  /*
+  Copyright: 2005 Owen Duffy. All rights reserved.
+  */
+  var outwin;
+  var log10=Math.log(10)
+
+  id='mtfslucr.htm';
+  function init(){
+  return true;
+  }
+
+  function pi(){
+  return 4*Math.atan2(1,1)
+  }
+
+  function convantgain(gain,freq){
+  //  var log10=Math.log(10)
+  return -gain-20*Math.log(Math.pow(50*Math.pow(300/freq,2)/4/pi()/120/pi(),0.5))/log10
+  }
+
+  function calc(form){
+  //var fs2
+  //var fs1
+
+  var vt=Number(form.vt.value)
+  var vm=Number(form.vm.value)
+  var g=Number(form.antgain.value)
+  var f=Number(form.frequency.value)
+  var l=Number(form.loss.value)
+  var att=Number(form.att.value)
+  var rxbw=Number(form.rxbw.value)
+  var rxnf=Number(form.rxnf.value)
+
+  errmsg=""
+  if(vt<=0){errmsg+="<p><b>Error:<\/b> V<sub>terminated<\/sub> value must be greater than zero.\n"}
+  if(vm<=vt){errmsg+="<p><b>Error:<\/b> V<sub>measured<\/sub> value must be greater than V<sub>terminated<\/sub>.\n"}
+  if(rxbw<=0){errmsg+="<p><b>Error:<\/b> Receiver bandwidth value must be greater than zero.\n"}
+  if(f<=0){errmsg+="<p><b>Error:<\/b> Frequency must be greater than zero.\n"}
+
+  rsl=rxnf+10*Math.log(vm*vm/vt/vt-1)/log10
+  fs1=rsl+77.2+20*Math.log(f)/log10-g+l+att
+  fs3=fs1-10*Math.log(rxbw)/log10
+  fs2=Math.pow(10,fs1/20)
+  fs4=Math.pow(10,fs3/20)
+
+
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","mtfslucrout","resizable=yes,scrollbars=yes,width=600,height=550,menubar=yes");
+
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+  now=new Date()
+  outwin.document.writeln("<CENTER><p>"+now.toLocaleString()+"<\/p><\/CENTER>");
+  outwin.document.writeln("<table align=\"center\" border=\"1\" width=\"550\">");
+
+  if(errmsg!=""){
+  outwin.document.writeln("<tr><td><font color=\"#FF0000\">"+errmsg+"<\/font><\/td><\/tr>");
+  }
+  else{
+  outwin.document.writeln("<tr><td>Receiver Bandwidth<\/td><td>"+rxbw.toPrecision(5)+" Hz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Receiver Noise Floor<\/td><td>"+rxnf.toPrecision(5)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Attenuator<\/td><td>"+att.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Additional loss<\/td><td>"+l.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Frequency<\/td><td>"+f.toPrecision(5)+" MHz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Antenna gain<\/td><td>"+g.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>V<sub>terminated<\/sub><\/td><td>"+vt.toPrecision(4)+" mV<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>V<sub>measured<\/sub><\/td><td>"+vm.toPrecision(4)+" mV<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Received Signal Level<\/td><td>"+rsl.toPrecision(4)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Field strength<\/td><td>"+fs1.toPrecision(3)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs2.toPrecision(4)+" &mu;V/m<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Normalised field strength (1Hz)<\/td><td>"+fs3.toPrecision(3)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs4.toPrecision(4)+" &mu;V/m<\/td><\/tr>");
+  }
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<\/form><p><p>"+id+"<p>");
+  outwin.document.writeln("<p>VK1OD.net &copy; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+  }
+
+  function calc2(form){
+  var vt=Number(form.vt.value)
+  var vm=Number(form.vm.value)
+  var g=Number(form.antgain.value)
+  var f=Number(form.frequency.value)
+  var l=Number(form.loss.value)
+  var att=Number(form.att.value)
+  var rxbw=Number(form.rxbw.value)
+  var rxnf=Number(form.rxnf.value)
+
+  errmsg=""
+  if(vt<=0){errmsg+="<p><b>Error:<\/b> V<sub>terminated<\/sub> value must be greater than zero.\n"}
+  if(rxbw<=0){errmsg+="<p><b>Error:<\/b> Receiver bandwidth value must be greater than zero.\n"}
+  if(f<=0){errmsg+="<p><b>Error:<\/b> Frequency must be greater than zero.\n"}
+
+  bw=10*Math.log(rxbw)/log10
+  y=Math.pow(vm/vt,2)
+
+  //calculate the rx noise figure
+  nf=rxnf-(10*Math.log(1.3806505E-23*290)/log10+30)-bw
+  //calculate the equiv noise temp of the rx
+  tr=(Math.pow(10,nf/10)-1)*290
+  //calculate the equiv noise temp into the attenuators (ie at the antenna terminals)
+  tr=tr*Math.pow(10,(att+l)/10)+(Math.pow(10,(att+l)/10)-1)*290
+  //calculate the "measure" noise power in (degK)
+  tin=(y-1)*tr+y*290
+  if(tin<=0){
+  errmsg+="<p><b>Error:<\/b> Inconsistent input gives impossible result, check input figures.\n"
+  }
+  else{
+  rsl=10*Math.log(1.3806505E-23*tin)/log10+30+bw
+  fs1=rsl+77.2+20*Math.log(f)/log10-g
+  fs3=fs1-bw
+  fs2=Math.pow(10,fs1/20)
+  fs4=Math.pow(10,fs3/20)
+  }
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","mtfslucrout","resizable=yes,scrollbars=yes,width=600,height=550,menubar=yes");
+
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+  now=new Date()
+  outwin.document.writeln("<CENTER><p>"+now.toLocaleString()+"<\/p><\/CENTER>");
+  outwin.document.writeln("<table align=\"center\" border=\"1\" width=\"550\">");
+
+  if(errmsg!=""){
+  outwin.document.writeln("<tr><td><font color=\"#FF0000\">"+errmsg+"<\/font><\/td><\/tr>");
+  }
+  else{
+  outwin.document.writeln("<tr><td>Receiver Bandwidth<\/td><td>"+rxbw.toPrecision(5)+" Hz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Receiver Noise Floor<\/td><td>"+rxnf.toPrecision(5)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Attenuator<\/td><td>"+att.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Additional loss<\/td><td>"+l.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Frequency<\/td><td>"+f.toPrecision(5)+" MHz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Antenna gain<\/td><td>"+g.toPrecision(4)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>V<sub>terminated<\/sub><\/td><td>"+vt.toPrecision(4)+" mV<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>V<sub>measured<\/sub><\/td><td>"+vm.toPrecision(4)+" mV<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Received Signal Level (at ant)<\/td><td>"+rsl.toPrecision(4)+" dBm<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Field strength<\/td><td>"+fs1.toPrecision(3)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs2.toPrecision(4)+" &mu;V/m<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Normalised field strength (1Hz)<\/td><td>"+fs3.toPrecision(3)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs4.toPrecision(4)+" &mu;V/m<\/td><\/tr>");
+  }
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<\/form><p><p>"+id+"<p>");
+  outwin.document.writeln("<p>VK1OD.net &copy; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+  }
+
+  //-->
+//]]>
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body onload="return init();">
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table dir="ltr" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><!--fptable-->
+<td valign="top">
+<h1>Calculator to support Manual Testing of Field-Strength Levels Using Conventional Receivers</h1>
+<p>This is a simple calculator to support the technique described by Ed Hare of the ARRL in "<a href=
+"http://www.arrl.org/~ehare/aria/ARIA_MANUAL_TESTING.pdf" target="_blank">Manual Testing of Field-Strength Levels Using
+Conventional Receivers</a>" and should be used in conjunction with that document. The field names used in this
+calculator are those described in the reference document.</p>
+<form method="post" name="f1" id="f1">
+<p>Title: <input type="text" name="title" size="71" tabindex="1" /></p>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5" width="800">
+<tr>
+<td>Receiver Bandwidth (Hz)</td>
+<td><input type="text" name="rxbw" size="10" value="2250" /></td>
+<td>Receiver noise floor&nbsp; (dBm)</td>
+<td><input type="text" name="rxnf" size="10" value="-136" /></td>
+</tr>
+<tr>
+<td>Attenuator (dB)</td>
+<td><input type="text" name="att" size="10" value="0" /></td>
+<td>Additional loss (dB)</td>
+<td><input type="text" name="loss" size="10" value="0" /></td>
+</tr>
+<tr>
+<td>Frequency (MHz)</td>
+<td><input type="text" name="frequency" size="10" value="10" /></td>
+<td>Antenna gain (dBi)</td>
+<td><input type="text" name="antgain" size="10" value="0" /></td>
+</tr>
+<tr>
+<td>V<sub>terminated</sub> (mV)</td>
+<td><input type="text" name="vt" size="10" value="0" /></td>
+<td>V<sub>measured</sub> (mV)</td>
+<td><input type="text" name="vm" size="10" value="0" /></td>
+</tr>
+</table>
+</div>
+<p><input type="button" value="Calculate" name="Calc" onclick="return calc(this.form)" /><input type="button" value=
+"Improved" name="Calc2" onclick="return calc2(this.form)" /><input type="reset" value="Reset" name="B2" /></p>
+</form>
+<p><b>Example 1</b>: An IC706IIG with an effective noise bandwidth of 1900Hz and Noise Figure of 6dB is used to measure
+field strength at 7.1MHz with an antenna of gain -1dBi, additional cable loss of 0.4dB and a 30dB attenuator. Using the
+<font face="Century Gothic, Arial, Helvetica"><a href="/calc/RxSensitivityCalc.htm" target="_blank">Receiver
+sensitivity metric converter</a>, the receiver noise floor is found to be -135.2dBm. V<sub>terminated</sub> is 85mV and
+V<sub>measured</sub> is 125mV. Calculated f</font>ield strength is -8.9dB&mu;V/m, normalised field strength (1Hz) is
+-41.7dB&mu;V/m.</p>
+<p>Additional resources:</p>
+<ul>
+<li><a href="/calc/RxSensitivityCalc.htm"><font face="Century Gothic, Arial, Helvetica">Receiver sensitivity metric
+converter</font></a></li>
+<li><a href="/calc/FS2RPCalc.htm"><font face="Century Gothic, Arial, Helvetica">Field strength / receive power
+converter</font></a></li>
+<li><a href="tl/tllc.php">Transmission line loss calculator</a></li>
+<li><a href="../software/fsm/index.htm">FSM</a></li>
+</ul>
+<p>The algorithm in Ed's paper is an approximation that is valid where the external noise is large compared to the
+noise power in the termination (which usually applies over most of HF), and is convenient for hand calculation. The
+<b>Improved</b> button executes the more accurate algorithm.</p>
+<p>If you're clever, you will have worked out you can download this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of any updates.</p>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p>"+id);
+        //-->
+//]]>
+</script>
+<p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<!--fptable--></td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

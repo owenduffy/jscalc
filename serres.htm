@@ -1,0 +1,248 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Solve series resonant network</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+</style>
+<!--#include virtual="/phpinc/ga.htm" -->
+  <base target="_blank">
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js"></script>
+<script src="fmin.min.js"></script>
+
+<script>
+/*
+Copyright: 2022 Owen Duffy. All rights reserved.
+*/
+
+id='serres.htm';
+
+fr=1e6;
+l1=100e-6;
+rl=10;
+c1=270e-12;
+rc=50;
+
+function calcza(fr,l1,rl,c1,rc){
+w1=2*Math.PI*fr*l1;
+w2=2*Math.PI*fr*c1;
+yl=new Complex(rl,w1).inverse();
+yc=new Complex(rc,-1/w2).inverse();
+res=Complex.add(yl,yc);
+return Math.abs(res.arg());
+}
+
+function calcc1(x){
+return calcza(fr,l1,rl,x[0]*1e0,rc);
+}
+
+function calc_fr(){
+fr=parseFloat(frmCalc.fr.value);
+l1=parseFloat(frmCalc.l1.value);
+rl=parseFloat(frmCalc.rl.value);
+c1=parseFloat(frmCalc.c1.value);
+rc=parseFloat(frmCalc.rc.value);
+fr=1/(2*Math.PI*Math.sqrt(l1*c1))*Math.sqrt((Math.pow(rl,2)*c1-l1)/( Math.pow(rc,2)*c1-l1));
+frmCalc.fr.value=(fr).toPrecision(6);
+results();
+}
+
+function calc_l1(){
+fr=parseFloat(frmCalc.fr.value);
+l1=parseFloat(frmCalc.l1.value);
+rl=parseFloat(frmCalc.rl.value);
+c1=parseFloat(frmCalc.c1.value);
+rc=parseFloat(frmCalc.rc.value);
+
+l1=1/(Math.pow(2*Math.PI*fr,2)*c1);
+frmCalc.l1.value=l1.toPrecision(6);
+results();
+}
+
+function calc_c1(){
+fr=parseFloat(frmCalc.fr.value);
+l1=parseFloat(frmCalc.l1.value);
+rl=parseFloat(frmCalc.rl.value);
+c1=parseFloat(frmCalc.c1.value);
+rc=parseFloat(frmCalc.rc.value);
+//console.log(1/Math.pow(2*Math.PI*fr,2)/l1);
+c1=1/(Math.pow(2*Math.PI*fr,2)*l1);
+frmCalc.c1.value=c1.toPrecision(6);
+results();
+}
+
+function results(){
+xl=2*Math.PI*fr*l1;
+xc=1/(2*Math.PI*fr*c1);
+qt=xl/(rl+rc);
+qc=xc/rc;
+ql=xl/rl;
+zeq=rl+rc;
+frmCalc.zeq.value=zeq.toPrecision(4);
+frmCalc.qc.value=qc.toPrecision(4);
+frmCalc.ql.value=ql.toPrecision(4);
+frmCalc.qt.value=qt.toPrecision(4);
+frmCalc.bw.value=(fr/qt).toPrecision(4);
+frmCalc.xl.value=(2*Math.PI*fr*l1).toPrecision(4);
+frmCalc.xc.value=(-1/(2*Math.PI*fr*c1)).toPrecision(4);
+}
+
+function rst(){
+frmCalc.zeq.value="";
+frmCalc.ql.value="";
+frmCalc.qc.value="";
+frmCalc.qt.value="";
+frmCalc.bw.value="";
+frmCalc.xl.value="";
+frmCalc.xc.value="";
+}    
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Solve series resonant network</h1>
+<p>(***Experimental***)</p>
+<p>This calculator solves a lossy parallel resonant circuit.</p>
+<p>Enter known values for ESR of L and C, and known values for two of L, C and 
+Frequency. Click on the appropriate button the calculate the unknown and it will 
+solve the network.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 155px">&nbsp;</td>
+        <td style="width: 230px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 130px" class="auto-style6">
+		ESR (&#937;)</td>
+      </tr>
+        <tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;L (H)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="l1" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="2" type="text"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="rl" value="0" size="30" maxlength="30" onfocus="rst(this.form)" tabindex="3" type="text"></td>
+        </tr>
+		<tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;C (F)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="c1" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="4" type="text" style="height: 22px"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="rc" value="0" size="30" maxlength="30" onfocus="rst(this.form)" tabindex="5" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;Frequency (Hz)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="fr" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="6" type="text"></td>
+        <td style="width: 130px" class="auto-style6">
+		&nbsp;</td>
+        </tr>
+      <tr>
+        <td colspan="3">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate F" onclick="calc_fr();" type="button" tabindex="7" >&nbsp;&nbsp;
+		<input value="Calculate L"  onclick="calc_l1();" type="button" tabindex="8" >&nbsp;&nbsp;
+		<input value="Calculate C"  onclick="calc_c1();" type="button" tabindex="9" ></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		Ql:
+		<input name="ql" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px">&nbsp;&nbsp; Qc:<input name="qc" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px">&nbsp;&nbsp; Q:
+		<input name="qt" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		Xl (&#937;): <input name="xl" value="" size="20" maxlength="80" readonly="readonly" type="text" style="height: 22px">&nbsp;&nbsp;
+        Xc (&#937;): <input name="xc" value="" size="20" maxlength="80" readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		Zr (&#937;):
+		<input name="zeq" value="" size="20" maxlength="80"  readonly="readonly" type="text" style="height: 22px">&nbsp;&nbsp;
+		BW (Hz):
+		<input name="bw" value="" size="20" maxlength="80"  readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+<h1>Links</h1>
+<p>&nbsp;</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>23/04/2022</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

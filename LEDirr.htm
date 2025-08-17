@@ -1,0 +1,240 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate irradiance flux (W/m^2) from irradiance (W,W/sr) and conical 
+  apex angle (&deg;)</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2016 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+pi=4*Math.atan(1);
+aa=1.0*frmCalc.aa.value;
+meas=1.0*frmCalc.meas.value;
+po=eval(frmCalc.po.value);
+ra=1.0*frmCalc.ra.value;
+var mtype=frmCalc.meastype.selectedIndex
+
+sr=2*pi*(1-Math.cos(aa/2/(180/pi)))
+frmCalc.sr.value=sr.toPrecision(3);
+sca=sr*ra*ra
+switch(mtype){
+case 0:
+  ir=meas*sr
+  break
+case 1:
+  ir=meas;
+  break;  
+}
+frmCalc.ir.value=ir.toPrecision(3);
+if(po>0){
+  le=ir/po;
+  frmCalc.pwr.value=po.toPrecision(3);
+  frmCalc.le.value=le.toPrecision(3);
+  }
+if(ra>0){
+  irfd=ir/sca;
+  frmCalc.irfd.value=irfd.toPrecision(3);
+  }
+frmCalc.li.value=(ir/sr).toPrecision(3)  
+}
+
+function rst(){
+frmCalc.ir.value="";
+frmCalc.le.value="";
+frmCalc.irfd.value="";
+frmCalc.li.value="";
+frmCalc.pwr.value="";
+frmCalc.sr.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate irradiance flux (W/m^2) from irradiance (W,W/sr) and conical apex angle (&deg;)</h1>
+<p>This calculator allows calculation of irradiance (W/m^2) from radiant flux or 
+radiation intensity (W,W/sr) and 
+conical apex angle (&deg;).</p>
+<p>LEDs are often described as having some radiation intensity and a viewing 
+angle. This calculator will give the radiant flux.</p>
+<p>The calculator assumes uniform flux distribution though the apex angle, but 
+in reality flux will vary. Using a lower 'average' luminous intensity is one 
+method of adjusting for non-uniform distribution.</p>
+<p>If power is provided, it also calculates luminous efficiency.</p>
+<p>If radius is given, it also calculates irradiance.</p>
+<p>The results can serve as a saneness test on published product claims.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 253px">&nbsp;</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 253px"> <select size="1" name="meastype" tabindex="2"  onfocus="rst(this.form)">
+    	<option selected="">Radiation intensity I<sub>e</sub> (W/sr)</option>
+		<option>Radiant flux E<sub>e</sub> (W)</option>
+  </select></td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="meas" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        </tr>
+      <tr>
+        <td style="width: 253px">Conical apex angle (&deg;):</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="aa" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 253px">Power (W):</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="po" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 253px">Radius (m)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="ra" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="7" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 253px">Conical solid angle (sr)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="sr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Radiation intensity I<sub>e</sub> (W/sr)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="li" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Radiant flux E<sub>e</sub> (W)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="ir" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Power (W)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="pwr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Luminous efficiency (W/W)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="le" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Irradiance &#934;<sub>e</sub> (W/m^2)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="irfd" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>14/04/2016</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

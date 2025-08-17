@@ -1,0 +1,213 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate RF amplifier pi coupler</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style4 {
+	  border-left: 2px solid #C0C0C0;
+	  border-right-style: solid;
+	  border-right-width: 2px;
+	  border-top: 2px solid #C0C0C0;
+	  border-bottom-style: solid;
+	  border-bottom-width: 2px;
+  }
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+id='pi.htm';
+
+function calc_u(){
+rst();
+pi=4*Math.atan(1);
+freq=Math.abs(frmCalc.freq.value);
+rin=Math.abs(frmCalc.rin.value);
+rload=Math.abs(frmCalc.rload.value);
+qw=Math.abs(frmCalc.qw.value);
+frmCalc.freq.value=freq.toPrecision(3);
+frmCalc.rin.value=rin.toPrecision(3);
+frmCalc.rload.value=rload.toPrecision(3);
+frmCalc.qw.value=qw.toPrecision(3);
+
+freq=freq*1e6;
+
+if((rload/rin*(Math.pow(qw,2)+1))>1){
+  c1=qw/(2*pi*freq*rin)*1e12;
+  frmCalc.c1.value=c1.toPrecision(3);
+  c2=1/(2*pi*freq*rload)*Math.pow((rload*(Math.pow(qw,2)+1)-rin)/rin,0.5)*1e12;
+  frmCalc.c2.value=c2.toPrecision(3);
+  l=(qw*rin+2*pi*freq*c2*1e-12*rin*rload)/(2*pi*freq*(Math.pow(qw,2)+1))*1e6;
+  frmCalc.l.value=l.toPrecision(3);
+  }
+}
+
+
+function rst(){
+frmCalc.c1.value="";
+frmCalc.l.value="";
+frmCalc.c2.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate RF amplifier pi coupler</h1>
+<p>This calculator calculates the values of a pi coupler for a valve RF 
+amplifier. It uses the method and formulas in CPI/Eimac's Care and Feeding of 
+Power Grid Tubes.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td>Frequency (MHz)</td>
+        <td>
+		<input name="freq" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Rin (&#937;)</td>
+        <td>
+		<input name="rin" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Rload (&#937;)<br>
+        </td>
+        <td>
+		<input name="rload" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>Qw</td>
+        <td>
+		<input name="qw" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="3" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td>C1 (pF)</td>
+        <td>
+		<input name="c1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>L (&micro;H)</td>
+        <td>
+		<input name="l" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>C2 (pF)</td>
+        <td>
+		<input name="c2" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. If the specified Qw is too low for Rin and Rload, no 
+results can be calculated. NaN means not a number, check the input values. The 
+calculator assumes lossless components.</p>
+<table class="auto-style5">
+<caption>Table 1: Input field descriptions</caption>
+	<tr>
+		<td class="auto-style4"><strong>Input field</strong></td>
+		<td class="auto-style4"><strong>Meaning</strong></td>
+	</tr>
+	<tr>
+		<td class="auto-style4">Rin</td>
+		<td class="auto-style4">The impedance looking into the network, the 
+		required resonance load impedance for the valve(s)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4">Rload</td>
+		<td class="auto-style4">The external load to be transformed</td>
+	</tr>
+	<tr>
+		<td class="auto-style4">Qw</td>
+		<td class="auto-style4">Working (or loaded) Q</td>
+	</tr>
+	</table>
+<h1>Links</h1>
+<ul>
+	<li>CPI/Eimac. 2003. Care and Feeding of Power Grid Tubes 5th Edition.</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>23/05/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

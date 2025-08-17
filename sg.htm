@@ -1,0 +1,124 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>SG / Brix / Plato / Baume calculator</title>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>SG / Brix / Plato / Baume / RI calculator</h1>
+<p>Enter value in field and hit ENTER or SPACE to calculate the others.</p>
+<script language="JavaScript" type="text/javascript">
+
+        var bx;
+        function calc_1(form){
+        form.sg.blur();
+        form.sg.value=(form.sg.value*1).toPrecision(5);
+        bx=261.3*(1-1/form.sg.value);
+        form.brix.value=(bx).toPrecision(5);
+        form.plato.value=(260*(1-1/form.sg.value)).toPrecision(5);
+        if(form.sg.value>1){form.baume.value=(145-145/form.sg.value).toPrecision(5);}
+        else{form.baume.value=(140/form.sg.value-130).toPrecision(5);}
+        form.ri.value=(1.3330229+0.00142117428*bx+0.0000056370904*Math.pow(bx,2)+0.0000000154588009*Math.pow(bx,3)).toPrecision(5);
+        return true
+        }
+        function calc_2(form){
+        form.brix.blur();
+        bx=form.brix.value;
+        form.brix.value=(bx*1).toPrecision(5);
+        form.sg.value=(1/(1-form.brix.value/261.3)).toPrecision(5);
+        form.plato.value=(260*(1-1/form.sg.value)).toPrecision(5);
+        if(form.sg.value>1){form.baume.value=(145-145/form.sg.value).toPrecision(5);}
+        else{form.baume.value=(140/form.sg.value-130).toPrecision(5);}
+        form.ri.value=(1.3330229+0.00142117428*bx+0.0000056370904*Math.pow(bx,2)+0.0000000154588009*Math.pow(bx,3)).toPrecision(5);
+        return true
+        }
+        function calc_3(form){
+        form.plato.blur();
+        form.plato.value=(form.plato.value*1).toPrecision(5);
+        form.sg.value=(1/(1-form.plato.value/260)).toPrecision(5);
+        bx=261.3*(1-1/form.sg.value);
+        form.brix.value=(bx).toPrecision(5);
+        if(form.sg.value>1){form.baume.value=(145-145/form.sg.value).toPrecision(5);}
+        else{form.baume.value=(140/form.sg.value-130).toPrecision(5);}
+        form.ri.value=(1.3330229+0.00142117428*bx+0.0000056370904*Math.pow(bx,2)+0.0000000154588009*Math.pow(bx,3)).toPrecision(5);
+        return true
+        }
+        function calc_4(form){
+        form.baume.blur();
+        form.baume.value=(form.baume.value*1).toPrecision(5);
+        if(form.baume.value>=0){form.sg.value=(145/(145-form.baume.value)).toPrecision(5);}
+        else{form.sg.value=(140/(130+form.baume.value)).toPrecision(5);}
+        bx=261.3*(1-1/form.sg.value);
+        form.brix.value=(bx).toPrecision(5);
+        form.plato.value=(260*(1-1/form.sg.value)).toPrecision(5);
+        form.ri.value=(1.3330229+0.00142117428*bx+0.0000056370904*Math.pow(bx,2)+0.0000000154588009*Math.pow(bx,3)).toPrecision(5);
+        return true
+        }
+        function calc_5(form){
+        form.ri.blur();
+        form.ri.value=(form.ri.value*1).toPrecision(5);
+        bx=-9829.317136+18636.22371*form.ri.value-11884.63962*Math.pow(form.ri.value,2)+2577.474135*Math.pow(form.ri.value,3);
+        form.sg.value=(1/(1-bx/261.3)).toPrecision(5);
+        form.brix.value=(261.3*(1-1/form.sg.value)).toPrecision(5);
+        form.plato.value=(260*(1-1/form.sg.value)).toPrecision(5);
+        if(form.sg.value>1){form.baume.value=(145-145/form.sg.value).toPrecision(5);}
+        else{form.baume.value=(140/form.sg.value-130).toPrecision(5);}
+        return true
+        }
+        function rst(form){
+        form.brix.value="";
+        form.plato.value="";
+        form.sg.value="";
+        form.baume.value="";
+        form.ri.value="";
+        return true
+        }
+
+        
+</script>
+<form method="post" name="f1" id="f1" >
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5" width="17%">
+<tr>
+<td width="71%" align="right">SG</td>
+<td width="47%"><input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_1(this.form)}" onfocus="rst(this.form)" name=
+"sg" size="10" tabindex="1" /></td>
+</tr>
+<tr>
+<td width="71%" align="right">Brix</td>
+<td width="47%"><input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_2(this.form)}" onfocus="rst(this.form)" name=
+"brix" size="10" tabindex="2" /></td>
+</tr>
+<tr>
+<td width="71%" align="right">Plato</td>
+<td width="47%"><input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_3(this.form)}" onfocus="rst(this.form)" name=
+"plato" size="10" tabindex="3" /></td>
+</tr>
+<tr>
+<td width="71%" align="right">Baume</td>
+<td width="47%"><input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_4(this.form)}" onfocus="rst(this.form)" name=
+"baume" size="10" tabindex="4" /></td>
+</tr>
+<tr>
+<td width="71%" align="right">Refractive Index</td>
+<td width="47%"><input type="text" onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_5(this.form)}" onfocus="rst(this.form)" name=
+"ri" size="10" tabindex="4" /></td>
+</tr>
+</table>
+</div>
+</form>
+
+
+<p>The assumption is that Baume values &gt;=0 are for SG&gt;=1.</p>
+<p>Results are not assured for nonsense inputs... no range checking is done.</p>
+
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

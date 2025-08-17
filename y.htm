@@ -1,0 +1,587 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>Noise Figure Y factor method calculator</title>
+<link rel="stylesheet" type="text/css" hrefcss/default.css" />
+<script language="Javascript" type="text/javascript">
+  /*
+  Copyright: 2005 Owen Duffy. All rights reserved.
+  */
+  var outwin;
+  id='y.htm 2019-10-04';
+  function init(){
+  return true;
+  }
+
+  function load_ex1(form){
+  form.reset();
+  form.title.value="Example 1: Low noise preamp";
+  form.srctype2.selectedIndex=0;
+  form.srctype1.selectedIndex=0;
+  form.src2.value=29.6;
+  form.src1.value=29.6;
+  form.tc2.value=290;
+  form.tc1.value=290;
+  form.calatt1.value=20;
+  form.calnoff.value="0.077";
+  form.calnon.value="0.135";
+  form.dutatt1.value=28;
+  form.dutatt1t1.value=290;
+  form.dutnoff.value="0.370";
+  form.dutnon.value="0.560";
+  form.units.selectedIndex=2;
+  form.notes.value="DUT is a low noise 144MHz preamp (Gain~=20dB, NF<1dB).\n\nInstrument is an SSB receiver operating "+
+    "below AGC onset by\nappropriate adjustment of the test attenuator. Noise measurements\nin volts."
+  return calc(form);
+  }
+
+  function load_ex2(form){
+  form.reset();
+  form.title.value="Example 2: Low noise preamp";
+  form.srctype2.selectedIndex=0;
+  form.srctype1.selectedIndex=0;
+  form.src2.value=29.6;
+  form.src1.value=29.6;
+  form.tc2.value=290;
+  form.tc1.value=290;
+  form.calatt1.value=15;
+  form.calnoff.value="2.0";
+  form.calnon.value="10.0";
+  form.dutatt1.value=25;
+  form.dutatt1t1.value=290;
+  form.dutnoff.value="8.4";
+  form.dutnon.value="13";
+  form.units.selectedIndex=0;
+  form.notes.value="DUT is a low noise 144MHz preamp (Gain~=12dB, NF~=1dB).\n\nInstrument is an SSB receiver operating "+
+    "below AGC onset by\nappropriate adjustment of the test attenuator. Noise measurements\nin dB."
+  return calc(form);
+  }
+
+  function load_ex3(form){
+  form.reset();
+  form.title.value="Example 3: Low noise preamp";
+  form.srctype2.selectedIndex=0;
+  form.srctype1.selectedIndex=0;
+  form.src2.value=15;
+  form.src1.value=15;
+  form.tc2.value=290;
+  form.tc1.value=290;
+  form.calatt1.value=10;
+  form.calatt2.value=5;
+  form.calnoff.value=1155;
+  form.calnon.value=1445;
+  form.dutatt1.value=10;
+  form.dutatt1t1.value=290;
+  form.dutatt2.value=15;
+  form.dutnoff.value=2128;
+  form.dutnon.value=5028;
+  form.units.selectedIndex=1;
+  form.notes.value="DUT is a low noise 144MHz preamp (Gain~=20dB, NF<1dB).\n\nInstrument is an SSB receiver operating "+
+    "below AGC onset by\nappropriate adjustment of the test attenuator. Noise measurements\nin power."
+  return calc(form);
+  }
+
+  function load_ex4(form){
+  form.reset();
+  form.title.value="Example 4: Low noise preamp";
+  form.srctype2.selectedIndex=1;
+  form.srctype1.selectedIndex=1;
+  form.src2.value=258;
+  form.src1.value=258;
+  form.tc2.value=45;
+  form.tc1.value=45;
+  form.calatt1.value=0.2;
+  form.calatt2.value=0;
+  form.calnoff.value=100;
+  form.calnon.value=110;
+  form.dutatt1.value=0.2;
+  form.dutatt1t1.value=290;
+  form.dutatt2.value=0.1;
+  form.dutnoff.value=250;
+  form.dutnon.value=450;
+  form.units.selectedIndex=2;
+  form.notes.value="DUT is a low noise 432MHz preamp (Gain~=18dB, NF<1dB).\n\nInstrument is an SSB receiver operating "+
+    "below AGC onset by\nappropriate adjustment of the test attenuator. Noise measurements\nin volts. \nNoise source is cold sky / hot earth."
+  return calc(form);
+  }
+
+  function load_ex5(form){
+  form.reset();
+  form.title.value="Example 5: 10GHz system with offset feed dish";
+  form.srctype2.selectedIndex=1;
+  form.srctype1.selectedIndex=1;
+  form.src2.value=290;
+  form.src1.value=290;
+  form.tc2.value=30;
+  form.tc1.value="";
+  form.calatt1.value=0;
+  form.calatt2.value=0;
+  form.calnoff.value=-32.52;
+  form.calnon.value=-30.02;
+  form.dutatt1.value=0;
+  form.dutatt1t1.value=290;
+  form.dutatt2.value=0;
+  form.dutnoff.value="";
+  form.dutnon.value="";
+  form.units.selectedIndex=0;
+  form.notes.value="10GHz system, offset horn fed 68cm dish, LNA,\ntransverter, transceiver.";
+  form.stages.value=1;
+  return calc(form);
+  }
+
+  function load_ex6(form){
+  form.reset();
+  form.title.value="Example 6: Transverter";
+  form.srctype2.selectedIndex=0;
+  form.srctype1.selectedIndex=0;
+  form.src2.value=16.0;
+  form.src1.value=15.2;
+  form.tc2.value=290;
+  form.tc1.value=290;
+  form.calatt1.value=0;
+  form.calatt2.value=0;
+  form.calnoff.value=-124.0;
+  form.calnon.value=-117.0;
+  form.dutatt1.value=0;
+  form.dutatt1t1.value=290;
+  form.dutatt2.value=0;
+  form.dutnoff.value=-105.6;
+  form.dutnon.value=-92.3;
+  form.units.selectedIndex=0;
+  form.notes.value="Transverter measurement";
+  return calc(form);
+  }
+
+  function load_ex7(form){
+  form.reset();
+  form.title.value="Example 7: Cryogenically cooled LNA";
+  form.srctype2.selectedIndex=0;
+  form.srctype1.selectedIndex=0;
+  form.src2.value=5.9;
+  form.src1.value=5.9;
+  form.tc2.value=290;
+  form.tc1.value=290;
+  form.calatt1.value=0;
+  form.calatt2.value=0.7;
+  form.calnoff.value=-32.3;
+  form.calnon.value=-30.9;
+  form.dutatt1.value=15.0;
+  form.dutatt1t1.value=13;
+  form.dutatt2.value=0.7;
+  form.dutnoff.value=-28.2;
+  form.dutnon.value=-25.3;
+  form.units.selectedIndex=0;
+  form.notes.value="Cryogenically cooled LNA, DUT Att1 is in the dewar.";
+  return calc(form);
+  }
+
+  function tsa(ti, ta, a){
+  //function to calculate the noise temp out of an attenuator with source tiK, ambient taK and loss adB
+  loss=Math.pow(10,a/10)
+  return ti/loss+(loss-1)*ta/loss
+  }
+
+  function calc(form){
+  var log10=Math.log(10)
+
+  var src1=Number(form.src1.value)
+  var src2=Number(form.src2.value)
+  var tc1=Number(form.tc1.value)
+  var tc2=Number(form.tc2.value)
+  var calatt1=Number(form.calatt1.value)
+  var calatt2=Number(form.calatt2.value)
+  var calnoff=Number(form.calnoff.value)
+  var calnon=Number(form.calnon.value)
+  var dutatt1=Number(form.dutatt1.value)
+  var calatt1t1=Number(form.calatt1t1.value)
+  var calatt1t2=Number(form.calatt1t2.value)
+  var dutatt2=Number(form.dutatt2.value)
+  var dutatt1t1=Number(form.dutatt1t1.value)
+  var dutatt1t2=Number(form.dutatt1t2.value)
+  var dutnoff=Number(form.dutnoff.value)
+  var dutnon=Number(form.dutnon.value)
+  var units=form.units.selectedIndex
+  t0=290;
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","yout","resizable=yes,scrollbars=yes,width=700,height=750,menubar=yes");
+
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<link rel=\"stylesheet\" href=\"tl/calc.css\" type=\"text/css\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Noise Figure Y factor method calculator - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Noise Figure Y factor method calculator - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+
+  now=new Date()
+  const locale=navigator.language;
+  options={year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second: 'numeric',hour12: false};
+  const localeFormat=new Intl.DateTimeFormat(locale,options).format;
+  outwin.document.writeln("<CENTER><p>"+localeFormat(now)+"<\/p><\/CENTER>");
+  outwin.document.writeln("<table class=\"ResultsTableInner\" align=\"center\" border=\"1\">");
+
+  switch(form.srctype2.selectedIndex){
+  case 0:
+  enr2=src2
+  enr2s=enr2.toPrecision(3)
+  ts2=(Math.pow(10,enr2/10)+1)*t0
+  break
+  case 1:
+  ts2=src2
+  if(ts2>t0){
+    enr2=10*Math.log((ts2/t0-1))/log10
+    enr2s=enr2.toPrecision(3)
+    }
+  else{
+    enr2=null
+    enr2s="***"
+    }
+  break
+  }
+  switch(form.srctype1.selectedIndex){
+  case 0:
+  enr1=src1
+  enr1s=enr1.toPrecision(3)
+  ts1=(Math.pow(10,enr1/10)+1)*t0
+  break
+  case 1:
+  ts1=src1
+  if(ts1>t0){
+    enr1=10*Math.log((ts1/t0-1))/log10
+    enr1s=enr2.toPrecision(3)
+    }
+  else{
+    enr1=null
+    enr1s="***"
+    }
+  break
+  }
+
+  y2=NaN
+
+  if(calnoff>=calnon){
+  outwin.document.writeln("<tr><td colspan=\"2\">Unable to continue, check Cal noise on / noise off.<\/td><\/tr>")
+  }
+  else{
+  th2in=tsa(tsa(ts2,calatt1t1,calatt1),calatt1t2,calatt2)
+  tc2in=tsa(tsa(tc2,calatt1t1,calatt1),calatt1t2,calatt2)
+  if(th2in>t0){
+    enr2in=10*Math.log((th2in/t0-1))/log10
+    enr2ins=enr2in.toPrecision(3)
+    }
+  else{
+    enr2in=null
+    enr2ins="***"
+    }
+  outwin.document.writeln("<tr><td colspan=\"6\"><B>Stage 2:<\/B><\/tr>")
+  outwin.document.writeln("<tr><td width=\"100\">ENR<sub>S<\/sub><\/td><td width=\"100\">"+enr2s+" dB<\/td>"+
+  "<td width=\"100\">T<sub>h<\/sub><\/td><td width=\"100\">"+ts2.toPrecision(3)+" K<\/td>"+
+  "<td width=\"100\">T<sub>c<\/sub><\/td><td width=\"100\">"+tc2.toPrecision(3)+" K<\/td><\/tr>")
+  outwin.document.writeln("<tr><td></td><td></td><td>ATT1<sub>2<\/sub></td><td>"+calatt1t1.toPrecision(3)+" K</td><td>ATT2<sub>2<\/sub><\/td><td>"+calatt1t2.toPrecision(3)+" K</td></tr><tr><td></td><td></td><td>ATT1<sub>2<\/sub><\/td><td>"+calatt1.toPrecision(3)+" dB<\/td>"+
+    "<td>ATT2<sub>2<\/sub><\/td><td>"+calatt2.toPrecision(3)+" dB<\/td>"+
+    "<\/tr><tr><td>ENR<sub>2in<\/sub><\/td><td>"+enr2ins+" dB<\/td><td>Th<sub>2in<\/sub><\/td><td>"+th2in.toPrecision(3)+" K<\/td>"+
+    "<td>Tc<sub>2in<\/sub><\/td><td>"+tc2in.toPrecision(3)+" K<\/td>"+
+    "<\/tr>")
+  switch(units){
+  case 0:
+    //dB
+    y2=Math.pow(10,(calnon-calnoff)/10)
+    p2=Math.pow(10,(calnon)/10)-Math.pow(10,(calnoff)/10)
+    break
+  case 1:
+    //power
+    if(calnoff>0)y2=calnon/calnoff
+    p2=calnon-calnoff
+    break
+  case 2:
+    //volts
+    if(calnoff>0)y2=Math.pow((calnon/calnoff),2)
+    p2=Math.pow(calnon,2)-Math.pow(calnoff,2)
+    break
+  }
+  t2=(th2in-y2*tc2in)/(y2-1)
+  y2l=10*Math.log(y2)/log10
+  if(t2<=0){
+    outwin.document.writeln("<tr><td colspan=\"6\">Unable to continue, T<sub>2<\/sub> ("+t2.toPrecision(3)+") can not be negative.<\/td><\/tr>")
+  }
+  else{
+    nf2=10*Math.log(t2/t0+1)/log10
+    outwin.document.writeln("<tr><td>Y<sub>2<\/sub><\/td><td>"+y2l.toPrecision(3)+" dB<\/td>"+
+      "<td>T<sub>2<\/sub><\/td><td>"+t2.toPrecision(3)+" K<\/td>"+
+      "<td>NF<sub>2<\/sub><\/td><td>"+nf2.toPrecision(3)+" dB<\/td><\/tr>")
+    if (form.stages.value==2){
+      if(dutnoff>=dutnon){
+        outwin.document.writeln("<tr><td colspan=\"6\">Unable to continue, DUT noise on must be greater than noise off.<\/td><\/tr>")
+      }
+      else{
+        l2=Math.pow(10,dutatt2/10)
+        th12in=tsa(ts1,dutatt1t1,dutatt1)
+        tc12in=tsa(tc1,dutatt1t1,dutatt1)
+        if(th12in>t0){
+          enr12in=10*Math.log((th12in/t0-1))/log10
+          enr12ins=enr12in.toPrecision(3)
+          }
+        else{
+          enr12in=null
+          enr12ins="***"
+          }
+        outwin.document.writeln("<tr><td colspan=\"6\"><B>Stage 1:<\/B><\/tr>")
+        outwin.document.writeln("<tr><td width=\"100\">ENR<sub>S<\/sub><\/td><td width=\"100\">"+enr1s+" dB<\/td>"+
+        "<td width=\"100\">T<sub>h<\/sub><\/td><td width=\"100\">"+ts1.toPrecision(3)+" K<\/td>"+
+        "<td width=\"100\">T<sub>c<\/sub><\/td><td width=\"100\">"+tc1.toPrecision(3)+" K<\/td><\/tr>")
+        outwin.document.writeln("<tr><td></td><td></td><td>ATT1<sub>12<\/sub></td><td>"+dutatt1t1.toPrecision(3)+" K</td><td>ATT2<sub>12<\/sub></td><td>"+dutatt1t2.toPrecision(3)+" K</td></tr><tr><td></td><td></td><td>ATT1<sub>12<\/sub><\/td><td>"+dutatt1.toPrecision(3)+" dB<\/td>"+
+          "<td>ATT2<sub>12<\/sub><\/td><td>"+dutatt2.toPrecision(3)+" dB<\/td>"+
+          "<\/tr><tr><td>ENR<sub>12in<\/sub><\/td><td>"+enr12ins+" dB<\/td><td>Th<sub>12in<\/sub><\/td><td>"+th12in.toPrecision(3)+" K<\/td>"+
+          "<td>Tc<sub>12in<\/sub><\/td><td>"+tc12in.toPrecision(3)+" K<\/td>"+
+          "<\/tr>")
+        switch(units){
+        case 0:
+          //dB
+          y12=Math.pow(10,(dutnon-dutnoff)/10)
+          p12=Math.pow(10,(dutnon)/10)-Math.pow(10,(dutnoff)/10)
+          break
+        case 1:
+          //power
+          if(dutnoff>0)y12=dutnon/dutnoff
+          p12=dutnon-dutnoff
+          break
+        case 2:
+          //volts
+          if(dutnoff>0)y12=Math.pow((dutnon/dutnoff),2)
+          p12=Math.pow(dutnon,2)-Math.pow(dutnoff,2)
+          break
+        }
+        y12l=10*Math.log(y12)/log10
+       t12=(th12in-y12*tc12in)/(y12-1)
+        if(t12<=0){
+          outwin.document.writeln("<tr><td colspan=\"6\">Unable to continue, T<sub>12<\/sub> ("+t12.toPrecision(3)+") can not be negative.<\/td><\/tr>")
+        }
+        else{
+          nf12=10*Math.log(t12/t0+1)/log10
+          outwin.document.writeln("<tr><td>Y<sub>12<\/sub><\/td><td>"+y12l.toPrecision(3)+" dB<\/td>"+
+            "<td>T<sub>12<\/sub><\/td><td>"+t12.toPrecision(3)+" K<\/td>"+
+            "<td>NF<sub>12<\/sub><\/td><td>"+nf12.toPrecision(3)+" dB<\/td><\/tr>");
+          g1=p12/p2*(th2in-tc2in)/(th12in-tc12in)*l2
+          t1=t12-(l2-1)*dutatt1t2/g1-t2/g1*l2
+          if(t1<=0){
+            outwin.document.writeln("<tr><td colspan=\"6\">Unable to continue, T<sub>1<\/sub> ("+t1.toPrecision(3)+") can not be negative.<\/td><\/tr>")
+          }
+          else{
+            g1=10*Math.log(g1)/log10
+            nf1=10*Math.log(t1/t0+1)/log10
+            outwin.document.writeln("<tr><td colspan=\"6\"><B>DUT:<\/B><\/tr>")
+            outwin.document.writeln("<tr><td>G<sub>1<\/sub><\/td><td>"+g1.toPrecision(3)+" dB<\/td>"+
+              "<td>T<sub>1<\/sub><\/td><td>"+t1.toPrecision(3)+" K<\/td>"+
+              "<td>NF<sub>1<\/sub><\/td><td>"+nf1.toPrecision(3)+" dB<\/td><\/tr>");
+            }
+          }
+        }
+      }
+    }
+  }
+  if(form.notes.value!=""){
+    outwin.document.writeln("<tr><td colspan=\"6\">Notes: <pre>"+form.notes.value+"<\/pre><\/td><\/tr>")
+    }
+  
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<\/form><p><p>"+id+"<\/p>");
+  outwin.document.writeln("<p>owenduffy.net &copy; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+}
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table dir="ltr" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><!--fptable-->
+<td valign="top">
+<h1>Noise Figure Y factor method calculator</h1>
+<h2>Overview</h2>
+<p>This calculator implements the method of Agilent application notes 
+<a href="http://www.hparchive.com/Application_Notes/HP-AN-57-1.pdf">AN 57-1</a> and 
+<a href="http://hparchive.com/Application_Notes/HP-AN-57-2.pdf">AN 57-2</a> for noise figure measurement, with the addition of an adjustable attenuator after the noise source and
+between the DUT and instrument. This web page is not a tutorial on noise figure measurement, the above two applications
+notes do such a good job that I wouldn't try to improve on them. The terminology on this page is largely consistent
+with that in the applications notes.</p>
+<div align="center">
+<center>
+<table border="2">
+<caption>Fig 1: Noise Figure measurement using a two stage system.</caption>
+<tr>
+<td><img border="0" src="YFactorBlockDiagram01.gif" width="822" height="211" /></td>
+</tr>
+</table>
+</center>
+</div>
+<p>The terms used in the calculator are as per Fig 1.&nbsp;</p>
+<h2>Data entry</h2>
+<p>Noise measurements may be entered depending on your selection of "Noise Off/On" units on the input form,
+(consistently) in:</p>
+<ul>
+<li>dBs;</li>
+<li>watts (or proportional to Watts by a constant, eg all input in mW); or</li>
+<li>volts&nbsp; (or proportional to Volts by a constant, eg all input in mV)</li>
+</ul>
+<p>Enter only a number in decimal format, no units.</p>
+<p>The calculator permits a different noise source for the two stages, this 
+might be required where the DUT is a frequency converter.
+The calculator will stop processing if it detects conditions that would not occur in practice (eg negative
+T<sub>e</sub>).</p>
+<p>Where only an overall system NF is desired (the NF<sub>12</sub> 
+above), a one stage test is adequate. Where the NF of a component (NF<sub>1</sub> 
+above), then a two stage test is needed to derive the DUT NF<sub>1</sub> 
+and GAIN G<sub>1</sub>.</p>
+<p>ENR is defined wrt 290K, and is not defined for Th&lt;=290K, and will be shown as ***.</p>
+<h2>Input form</h2>
+<form method="post" action="../_derived/nortbots.htm" onSubmit="location.href='../_derived/nortbots.htm';return false;" webbot-onSubmit="" webbot-action="--WEBBOT-SELF--">
+<div align="left">
+<table border="2">
+<tr>
+<td colspan="4"><b>General:</b></td>
+</tr>
+<tr>
+<td colspan="4">Title: <input type="text" name="title" size="71" tabindex="1" /></td>
+</tr>
+<tr>
+<td style="width: 302px">Noise Off/On units</td>
+<td><select size="1" name="units" tabindex="2">
+<option selected="selected">dB</option>
+<option>Watts</option>
+<option>Volts</option>
+</select></td>
+<td style="width: 302px">Stages&nbsp;&nbsp; </td>
+<td><select size="1" name="stages" tabindex="2">
+<option value="1">Stage 2 only</option>
+<option selected="" value="2">Stage 2 & 1</option>
+</select></td>
+</tr>
+<tr>
+<td colspan="4"><b>Stage 2:</b></td>
+</tr>
+	<tr>
+<td>Noise source:&nbsp; <select size="1" name="srctype2" tabindex="4">
+<option selected="selected">ENR (dB)</option>
+<option>Hot temperature (K)</option>
+</select></td>
+<td><input type="text" name="src2" size="6" tabindex="5" /></td>
+<td style="width: 302px">Cold temperature (K)</td>
+<td><input type="text" name="tc2" size="6" value="290" tabindex="6" /></td>
+	</tr>
+<tr>
+<td colspan="2">Att1<sub>2</sub> (dB)&nbsp;&nbsp; 
+<input type="text" name="calatt1" size="6" value="0" tabindex="7" /> 
+Temperature (K)&nbsp;
+<input type="text" name="calatt1t1" size="6" value="290" tabindex="8" /></td>
+<td colspan="2">Att2<sub>2</sub> (dB)&nbsp;&nbsp; 
+<input type="text" name="calatt2" size="6" value="0" tabindex="9" /> 
+Temperature (K)&nbsp;
+<input type="text" name="calatt1t2" size="6" value="290" tabindex="10" /></td>
+</tr>
+<tr>
+<td>Noise Off&nbsp;</td>
+<td><input type="text" name="calnoff" size="8" tabindex="11" /></td>
+<td style="width: 202px">Noise On&nbsp;</td>
+<td><input type="text" name="calnon" size="8" tabindex="12" /></td>
+</tr>
+<tr>
+<td colspan="4"><b>Stage 1:</b></td>
+</tr>
+	<tr>
+<td>Noise source:&nbsp; <select size="1" name="srctype1" tabindex="13">
+<option selected="selected">ENR (dB)</option>
+<option>Hot temperature (K)</option>
+</select></td>
+<td><input type="text" name="src1" size="6" tabindex="14" /></td>
+<td style="width: 202px">Cold temperature (K)</td>
+<td><input type="text" name="tc1" size="6" value="290" tabindex="15" /></td>
+	</tr>
+<tr>
+<td colspan="2">&nbsp;Att1<sub>12</sub> (dB)&nbsp; 
+<input type="text" name="dutatt1" size="6" value="0" tabindex="16" /> 
+Temperature (K)&nbsp;
+<input type="text" name="dutatt1t1" size="6" value="290" tabindex="17" /></td>
+<td colspan="2">Att2<sub>12</sub> (dB)&nbsp; 
+<input type="text" name="dutatt2" size="6" value="0" tabindex="18" /> 
+Temperature (K)&nbsp;
+<input type="text" name="dutatt1t2" size="6" value="290" tabindex="19" /></td>
+</tr>
+<tr>
+<td>Noise Off&nbsp;</td>
+<td><input type="text" name="dutnoff" size="8" tabindex="20" /></td>
+<td style="width: 202px">Noise On&nbsp;</td>
+<td><input type="text" name="dutnon" size="8" tabindex="21" /></td>
+</tr>
+<tr>
+<td colspan="4"><b>Notes:</b></td>
+</tr>
+<tr>
+<td colspan="4">
+<p>
+<textarea rows="7" name="notes" cols="73" tabindex="22" style="font-family: Courier New; font-size: 12pt">
+</textarea></p>
+</td>
+</tr>
+</table>
+</div>
+<p>
+<input type="button" value="Calculate" name="B1" onclick="return calc(this.form)" tabindex="23" />&nbsp;<input type="button"
+value="Example 1" name="B4" onclick="return load_ex1(this.form)" tabindex="24" /> 
+<input type="button" value="Example 2" name="B3"
+onclick="return load_ex2(this.form)" tabindex="25" /> 
+<input type="button" value="Example 3" name="B4" onclick=
+"return load_ex3(this.form)" tabindex="26" /> 
+<input type="button" value="Example 4" name="B5" onclick=
+"return load_ex4(this.form)" tabindex="27" /> 
+<input type="button" value="Example 5" name="B6" onclick=
+"return load_ex5(this.form)" tabindex="28" /> 
+<input type="button" value="Example 6" name="B7" onclick=
+"return load_ex6(this.form)" tabindex="29" /> 
+<input type="button" value="Example 7" name="B8" onclick=
+"return load_ex7(this.form)" tabindex="30" /> 
+<input type="reset" value="Reset" name="B2" tabindex="31" /></p>
+</form>
+<p>&nbsp;</p>
+<p>If you're clever, you will have worked out you can download this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of any updates.</p>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p>"+id+"</p>");
+        //-->
+//]]>
+</script>
+<p>Other <a href="../software/index.htm">tools</a>.</p>
+<!--fptable--></td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

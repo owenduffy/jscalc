@@ -1,0 +1,217 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type"
+ content="text/html; charset=ISO-8859-1">
+  <title>Generic noise bridge calculator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <script language="JavaScript" src="Complex.js" type="text/javascript">
+  </script>
+  <script language="JavaScript" type="text/javascript">
+id='Id: nbc1.htm 2014-04-29';
+    
+function calc_u() {
+pi=Math.atan(1)*4;
+zo=new Complex(+frmCalc.ro.value,0);
+cn=+frmCalc.cn.value;r=+frmCalc.r.value;
+c=+frmCalc.c.value;
+frmCalc.z.value="";
+frmCalc.y.value="";
+frmCalc.Gamma.value="";
+frmCalc.vswr.value="";
+frmCalc.lc.value="";
+if(c>0){
+  x=1/(-2*pi*frmCalc.f.value*1e6*(c)*1e-12);
+  }
+else{
+  c=cn-c;
+  x=1/(-2*pi*frmCalc.f.value*1e6*(c)*1e-12)-1/(-2*pi*frmCalc.f.value*1e6*cn*1e-12);
+  }
+
+z1=new Complex(r,x); //Zu'
+y1=z1.inverse(); //get Yu'
+if(frmCalc.re.value){ //if expander used
+  y1=Complex.subtract(y1,new Complex(frmCalc.re.value*1,0).inverse()); //Yu'-Ye
+  z1=y1.inverse();
+  }
+if(z1.x>0){
+  q=z1.x/z1.r;
+  frmCalc.lc.value="L="+(z1.x/(2*pi*frmCalc.f.value*1e6)*1e6).toPrecision(3)+"uH, Q="+q.toPrecision(3);
+  }
+else{
+  q=-z1.x/z1.r;
+  if(z1.x<0){frmCalc.lc.value="C="+(1/(-z1.x*2*pi*frmCalc.f.value*1e6)*1e12).toPrecision(3)+"pF, Q="+q.toPrecision(3);}
+  }
+frmCalc.z.value=z1.toString(3);
+frmCalc.y.value=y1.toString(3);
+Gamma=Complex.divide(Complex.subtract(z1,zo),Complex.add(z1,zo));
+rho=Gamma.abs();
+if(rho>1){
+  alert("Inconsistent data, check inputs")
+  }
+else{
+  frmCalc.Gamma.value=rho.toPrecision(3)+"<"+(Gamma.arg()*180/pi).toPrecision(3)+"°";
+  vswr=(1+rho)/(1-rho);
+  frmCalc.vswr.value=vswr.toPrecision(3);
+  }
+}
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1 align="left">Generic noise bridge calculator</h1>
+<p>This calculator solves for some interesting results
+from the measurements using a generic noise bridge which is calibrated
+for increasing pF either side of null, +ve for 'inductive' pF, -ve for
+'capacitive' pF.</p>
+<p>
+For the <a target="_blank" href="http://vk3aqzkits.com/">VK3AQZ RX1 /
+RX2 Noise Bridge</a>, see <a href="nbc1.htm">RX1, RX2 Noise bridge
+calculator</a>.</p>
+<br>
+<form name="frmCalc">
+  <div align="center">
+  <center>
+  <table border="2" cellpadding="0" cellspacing="5">
+    <tbody>
+      <tr>
+        <td>R (&#937;)</td>
+        <td><input name="r" value="" size="10" maxlength="12"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>C (pF)<br>
+        </td>
+        <td><input name="c" value="" size="10" maxlength="12"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>Frequency (MHz)</td>
+        <td><input name="f" value="10" size="10" maxlength="12"
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+      </tr>
+      <tr>
+        <td>C<sub>null</sub> (pF)</td>
+        <td><input name="cn" value="" size="10" maxlength="12"
+tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td>R<sub>0</sub> (&#937;)</td>
+        <td>
+		<input name="ro" value="50" size="10" maxlength="12"
+ tabindex="4" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>R<sub>exp</sub> (&#937;)</td>
+        <td>
+		<input name="re" value="" size="10" maxlength="12"
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="6"></td>
+      </tr>
+      <tr>
+        <td>Z (&#937;)</td>
+        <td><input name="z" value="" size="24" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>Y (S)</td>
+        <td><input name="y" value="" size="24" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>&#915;</td>
+        <td><input name="Gamma" value="" size="24" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>VSWR</td>
+        <td><input name="vswr" value="" size="24" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>Reactor</td>
+        <td><input name="lc" value="" size="24" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+    </tbody>
+  </table>
+  </center>
+  </div>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+
+<h2>Input fields</h2>
+<ul>
+  <li>R is from the bridge resistance dial;<br>
+  </li>
+  <li>C is from the bridge reactance dial, +ve for 'inductive' pF, -ve
+for 'capacitive' pF;</li>
+  <li>Frequency is the frequency at which the null is observed;</li>
+  <li>C<sub>null</sub> is the capacitance of the reactance control at
+null (from the manual or circuit diagram);</li>
+  <li>R<sub>0</sub> is the nominal characteristic impedance of
+the&nbsp;
+transmission
+line used for calculation of Gamma and VSWR results.</li>
+  <li>R<sub>exp</sub> is an expander resistor in parralel with Z<sub>unknown</sub>
+to extend the
+range,
+leave it empty if not used.</li>
+</ul>
+<p>Note that the use of an expander resistor (say 200&#937;) is popular with
+these type of instruments, in fact some have a built in resistor with
+switch. Whilst it does enable an expanded measuring range, it does that
+at the expense of accuracy. Do a check by varying the inputs a little
+in the calculator to determine sensitivity of results to small
+measurement errors.</p>
+<h2>Output fields</h2>
+<ul>
+  <li>Z
+is the series equivalent impedance of
+Z<sub>unknown</sub> in complex Cartesian format;</li>
+  <li>Y is the parallel equivalent admittance of
+Z<sub>unknown</sub> in complex Cartesian format;</li>
+  <li>&#915; is the complex reflection coefficient in polar format (&#961;&lt;&#952;&deg;);</li>
+  <li>VSWR is the Voltage Standing Wave Ratio that would occur in a
+transmission line with Z<sub>0</sub>=R<sub>0</sub>; and<br>
+  </li>
+  <li>Reactor is the inductance or capacitance of the equivalent
+reactor and circuit Q.<br>
+  </li>
+</ul>
+<p>If you're clever, you will have worked out you can download
+this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+<p>Common values for C<sub>null</sub>, Re:<br>
+</p>
+<ul>
+  <li>MFJ-202B 180pF, 200&#937; </li>
+  <li>Palomar R-X Noise Bridge 70pF<br>
+  </li>
+</ul>
+<h1>Links / References</h1>
+<ul>
+	<li>Straw, Dean, ed. 2003. The ARRL Antenna Book. 20th 
+	ed. Newington: ARRL.&nbsp; 27.25 -27.32.</li>
+</ul>
+<p><br>
+</p>
+<p>Other <a href="../software/index.htm">tools</a>.</p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

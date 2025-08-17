@@ -1,0 +1,525 @@
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+<link rel="stylesheet" type="text/css" href="css/default.css">
+<title>Field strength / receive power converter</title>
+
+<!--#include virtual="/phpinc/ga.htm" -->
+<style type="text/css">
+.auto-style1 {
+	border-width: 1px;
+}
+.auto-style2 {
+	font-weight: bold;
+	border-width: 1px;
+}
+.auto-style3 {
+	border-style: solid;
+	border-width: 2px;
+}
+.auto-style4 {
+	text-align: right;
+	border-width: 1px;
+}
+.auto-style5 {
+	text-align: right;
+}
+</style>
+</head>
+<script language="Javascript">
+<!--
+
+/*
+Copyright: 2005 Owen Duffy. All rights reserved.
+*/
+var ver="2.11"
+var outwin;
+var log10=Math.log(10)
+var k0=1.38064852e-23
+var c0=299792458
+var pi=4*Math.atan2(1,1);
+var u0=4e-7*pi
+var h0=u0*c0
+var t0=290;
+var fsf=20*Math.log(2e12/c0*Math.pow(pi*h0*k0*t0,0.5))/log10;
+var guid = (function() {
+  function s4(){return Math.floor((1 + Math.random()) * 0x10000).toString(16).substring(1);}
+  return function(){return s4()+s4()+'-'+s4()+'-'+s4()+'-'+s4()+'-'+s4()+s4()+s4();};
+  })();
+var uuid;
+
+function init(){
+  return true;
+}
+
+function convantgain(gain,freq,rl){
+  return -gain-20*Math.log(Math.pow(rl*Math.pow(299.792458/freq,2)/4/pi/h0,0.5))/log10
+}
+
+function calc(form){
+var r=Number(form.r.value)
+var fsd=Number(form.fsd.value)
+var rxd=Number(form.rxd.value)
+var m=Number(form.meas.value)
+var g=Number(form.antgain.value)
+var fll=Number(form.fll.value)
+var f=Number(form.frequency.value)
+var fsbw=Number(form.fsbw.value)
+var rxbw=Number(form.rxbw.value)
+var mtype=form.meastype.selectedIndex
+var de=Number(form.de.value)
+var rxpt=form.rxpt.selectedIndex
+var rxp=Number(form.rxp.value)
+var ein=Number(form.ein.value)
+//object for calculating fs outputs
+var fs={
+v:0,
+uv: function(){return this.v*1e6;},
+dbuv: function(){return 20*Math.log(this.v*1e6)/log10;},
+dbuvn: function(){return this.dbuv()-10*Math.log(fsbw)/log10;},
+ua: function(){return this.v*1e6/h0;},
+dbua: function(){return 20*Math.log(this.ua())/log10;},
+dbuan: function(){return this.dbua()-10*Math.log(fsbw)/log10;},
+w: function(){return Math.pow(this.v,2)/(h0);},
+wn: function(){return this.w()/fsbw;},
+dbw: function(){return 10*Math.log(this.w())/log10;},
+sfun: function(){return this.w()/Math.pow(10,-22)/fsbw;},
+jyn: function(){return this.w()/Math.pow(10,-26)/fsbw;},
+}
+//object for calculating rx levelstotal=false
+var rx={
+pext:0,pint:0,r:r,
+uv: function(total=true){p=total?this.pext+this.pint:this.pext;return Math.pow(p*r,0.5)*1e6},
+dbuv: function(total=true){p=total?this.pext+this.pint:this.pext;return 20*Math.log(Math.pow(p*r,0.5)*1e6)/log10},
+dbm: function(total=true){p=total?this.pext+this.pint:this.pext;return 10*Math.log(p)/log10+30},
+k: function(total=true){return (total?this.pext+this.pint:this.pext)/(k0*rxbw)},
+w: function(total=true){return (total?this.pext+this.pint:this.pext)},
+ptotpintchk: function(){if(this.pext<0)errmsg+="<p><b>Error:</b> Total rx input power less than rx internal noise.\n";return}
+}
+errmsg=""
+if(m<=0&&(mtype==1||mtype==3||mtype==5||mtype==7||mtype==9||mtype==11||mtype==13)){errmsg+="<p><b>Error:</b> Absolute measurement value must be greater than zero.\n"}
+if(m<0&&(mtype==15)){errmsg+="<p><b>Error:</b> Absolute measurement value must be greater than or equal to zero.\n"}
+if(r<=0){errmsg+="<p><b>Error:</b> Receiver input resistance must be greater than zero.\n"}
+if(fsd<=0){errmsg+="<p><b>Error:</b> Field Strength distance to source must be greater than zero.\n"}
+if(rxd<=0){errmsg+="<p><b>Error:</b> Receiver distance to source must be greater than zero.\n"}
+if(fsbw<=0){errmsg+="<p><b>Error:</b> Field Strength bandwidth must be greater than zero.\n"}
+if(rxbw<=0){errmsg+="<p><b>Error:</b> Receiver bandwidth must be greater than zero.\n"}
+if(f<=0){errmsg+="<p><b>Error:</b> Frequency must be greater than zero.\n"}
+if(de<=0){errmsg+="<p><b>Error:</b> Distance exponent must be greater than zero.\n"}
+
+if(form.gt.value=="Antenna Factor (dB/m)"){g=convantgain(g,f,r);}
+g=g-fll;
+
+switch(rxpt){
+case 0:
+rxp=(Math.pow(10,rxp/10)-1)*290
+}
+rxp=rxp+ein
+rx.pint=rxp*k0*rxbw
+af1=convantgain(g,f,r)
+af2=Math.pow(10,af1/20)
+
+switch(mtype){
+case 0:
+  fs.v=Math.pow(10,m/20)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 1:
+  fs.v=m*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow(( fs.uv()/af2  *Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 2:
+  fs.v=Math.pow(10,m/20)*h0*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 3:
+  fs.v=m*h0*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 4:
+  fs.v=Math.pow(Math.pow(10,m/10)*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(r/50,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 5:
+  fs.v=Math.pow(m*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(r/50,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 6:
+  rx.pext=Math.pow(10,2*(m-120)/20)/r
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break;
+case 7:
+  rx.pext=Math.pow(m*1e-6,2)/r
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 8:
+  rx.pext=Math.pow(10,(m-30)/10)
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 9:
+  rx.pext=m
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv(false)-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 10:
+  rx.pext=Math.pow(10,2*(m-120)/20)/r-rx.pint
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break;
+case 11:
+  rx.pext=Math.pow(m*1e-6,2)/r-rx.pint
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 12:
+  rx.pext=Math.pow(10,(m-30)/10)-rx.pint
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 13:
+  rx.pext=m-rx.pint
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 14:
+  rx.pext=rx.pint*Math.pow(10,m/10)
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv(false)-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 15:
+  rx.pext=rx.pint*(Math.pow(10,m/10)-1)
+  fs.v=rx.uv(false)*af2/Math.pow(rxbw/fsbw,0.5)/Math.pow(r/50,0.5)*Math.pow(rxd/fsd,de/2)*1e-6
+  enf=fs.dbuv(false)-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  break
+case 16:
+  enf=m;
+  fs.v=Math.pow(10,(m+20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf)/20)*1e-6
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 17:
+  m=10*Math.log(m/290)/log10;
+  enf=m;
+  fs.v=Math.pow(10,(m+20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf)/20)*1e-6
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 18:
+  fs.v=Math.pow(m*Math.pow(10,-22)*fsbw*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 19:
+  fs.v=Math.pow(m*Math.pow(10,-26)*fsbw*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 20:
+  fs.v=Math.pow(Math.pow(10,m/10)/1000/(4*pi*fsd*fsd)*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 21:
+  fs.v=Math.pow(m/(4*pi*fsd*fsd)*h0,0.5)
+  enf=fs.dbuv()-(20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf);
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+case 22:
+  m=10*Math.log((Math.pow(10,m/10)+1)*290/290)/log10;
+  enf=m;
+  fs.v=Math.pow(10,(m+20*Math.log(f)/log10+10*Math.log(fsbw)/log10+fsf)/20)*1e-6
+  rx.pext=Math.pow((fs.uv()/af2*Math.pow(rxbw/fsbw,0.5)*Math.pow(fsd/rxd,de/2)*1e-6),2)/r
+  break
+}
+rx.ptotpintchk();
+irin=form.irin.checked
+if(f1.newwin.checked || outwin==undefined || outwin.closed){
+  uuid = guid();
+  outwin=window.open("","fs2rpout"+uuid,"resizable=yes,scrollbars=yes,width=600,height=880,menubar=yes");
+  }
+outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+outwin.document.writeln("<HEAD><TITLE>Field strength / receive power converter - results</TITLE></HEAD>\n<body>");
+outwin.document.writeln("<CENTER><BIG><BIG><B>Field strength / receive power converter - results</B></BIG></BIG></CENTER>");
+//outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.</font></p></CENTER>");
+outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"</B></BIG></p></CENTER>");
+now=new Date()
+//outwin.document.writeln("<CENTER><p>"+now.toLocaleString(undefined,{hour12:false})+" (v"+ver+")</p></CENTER>");
+outwin.document.writeln("<CENTER><p>"+now.toISOString()+" (v"+ver+")</p></CENTER>");
+//outwin.document.writeln("<CENTER><p>"+mtype.toString()+"</p></CENTER>");
+outwin.document.writeln("<table align=\"center\" border=\"1\" width=\"550\">");
+
+if(errmsg!=""){
+outwin.document.writeln("<tr><td><font color=\"#FF0000\">"+errmsg+"</font></td></tr>");
+}
+else{
+  outwin.document.writeln("<tr><td>Frequency</td><td>"+f.toPrecision(5)+" MHz</td></tr>");
+  outwin.document.writeln("<tr><td>Field Strength Bandwidth</td><td>"+fsbw.toPrecision(5)+" Hz</td></tr>");
+  outwin.document.writeln("<tr><td>Field Strength distance to source</td><td>"+fsd.toPrecision(4)+" m</td></tr>");
+  outwin.document.writeln("<tr><td>Field Strength Noise Figure</td><td>"+enf.toFixed(3)+" dB</td></tr>");
+//  outwin.document.writeln("<tr><td>Noise Temperature</td><td>"+(290*(Math.pow(10,enf/10)-1)).toPrecision(4)+" K</td></tr>");
+  outwin.document.writeln("<tr><td>Field Strength Noise Temperature</td><td>"+(290*(Math.pow(10,enf/10))).toPrecision(4)+" K</td></tr>");
+//  m=10*Math.log((Math.pow(10,m/10)+1)*290/290)/log10;
+  if(Math.pow(10,enf/10)-1>1){
+      outwin.document.writeln("<tr><td>Field Strength Excess Noise Ratio</td><td>"+(10*Math.log(Math.pow(10,enf/10)-1)/log10).toFixed(3)+" dB</td></tr>");
+      outwin.document.writeln("<tr><td>Field Strength Excess Noise Temperature</td><td>"+((Math.pow(10,enf/10)-1)*290).toPrecision(4)+" K</td></tr>");
+    }
+    else{
+      outwin.document.writeln("<tr><td>Field Strength Excess Noise Ratio</td><td>NA</td></tr>");
+      outwin.document.writeln("<tr><td>Field Strength Excess Noise Temperature</td><td>NA</td></tr>");
+    }
+  outwin.document.writeln("<tr><td>Field Strength ("+fsbw.toPrecision(5)+" Hz)</td><td>"+fs.uv().toPrecision(4)+" &mu;V/m");
+  outwin.document.writeln("<br>"+fs.dbuv().toFixed(2)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs.ua().toPrecision(4)+" &mu;A/m");
+  outwin.document.writeln("<br>"+fs.dbua().toFixed(2)+" dB&mu;A/m");
+  outwin.document.writeln("<br>"+fs.w().toPrecision(3)+" W/m^2");
+  outwin.document.writeln("<br>"+fs.dbw().toFixed(2)+" dBW/m^2</td></tr>");
+  outwin.document.writeln("<tr><td>Normalised Field Strength (1 Hz)</td><td>"+fs.dbuvn().toFixed(2)+" dB&mu;V/m");
+  outwin.document.writeln("<br>"+fs.dbuan().toFixed(2)+" dB&mu;A/m");
+  outwin.document.writeln("<br>"+fs.wn().toPrecision(3)+" W/m^2");
+  outwin.document.writeln("<br>"+fs.sfun().toPrecision(3)+" SFU");
+  outwin.document.writeln("<br>"+fs.jyn().toPrecision(3)+" Jy</td></tr>");
+  outwin.document.writeln("<tr><td>Antenna system factor</td><td>"+af1.toFixed(2)+" dB/m</td></tr>");
+  outwin.document.writeln("<tr><td>Antenna system gain</td><td>"+g.toFixed(2)+" dBi</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver input resistance</td><td>"+r.toPrecision(3)+" &Omega;</td></tr>");
+  /*switch(rxpt){
+  case 0:
+    outwin.document.writeln("<tr><td>Receiver Noise Figure</td><td>"+Number(form.rxp.value).toFixed(2)+" dB</td></tr>");
+    rt=(Math.pow(10,Number(form.rxp.value)/10)-1)*290
+    outwin.document.writeln("<tr><td>Receiver Noise Temperature</td><td>"+rt.toPrecision(5)+" K</td></tr>");
+    break;
+  case 1:
+    outwin.document.writeln("<tr><td>Receiver Noise Temperature</td><td>"+Number(form.rxp.value).toPrecision(5)+" K</td></tr>");
+    rnf=10*Math.log(Number(form.rxp.value)/290+1)/log10  
+    outwin.document.writeln("<tr><td>Receiver Noise Figure</td><td>"+rnf.toFixed(2)+" dB</td></tr>");
+    break;
+  }
+  */
+  outwin.document.writeln("<tr><td>Total receiver Noise Temperature</td><td>"+rxp.toPrecision(5)+" K</td></tr>");
+  rnf=10*Math.log(Number(rxp)/290+1)/log10  
+  outwin.document.writeln("<tr><td>Total receiver Noise Figure</td><td>"+rnf.toFixed(2)+" dB</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver Bandwidth</td><td>"+rxbw.toPrecision(5)+" Hz</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver distance to source</td><td>"+rxd.toPrecision(4)+" m</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver Voltage ("+(irin?"total":"external")+")</td><td>"+rx.uv(irin).toPrecision(4)+" &mu;V");
+  outwin.document.writeln("<br>"+rx.dbuv(irin).toFixed(2)+" dB&mu;V</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver Power ("+(irin?"total":"external")+")</td><td>"+rx.w(irin).toPrecision(4)+" W");
+  outwin.document.writeln("<br>"+rx.dbm(irin).toFixed(2)+" dBm");
+  outwin.document.writeln("<br>"+rx.k(irin).toPrecision(4)+" K</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver S/N</td><td>"+(10*Math.log(Math.pow(10,(rx.dbm(false)-30)/10)/(rxp*k0*rxbw))/log10).toPrecision(3)+" dB</td></tr>");
+  outwin.document.writeln("<tr><td>Receiver (S+N)/N</td><td>"+(10*Math.log((Math.pow(10,(rx.dbm(false)-30)/10)+rxp*k0*rxbw)/(rxp*k0*rxbw)  )/log10).toPrecision(3)+" dB</td></tr>");
+  outwin.document.writeln("<tr><td>S/N degradation</td><td>"+(  10*Math.log(rx.w(true)/rx.w(false))/log10  ).toPrecision(3)+" dB</td></tr>");
+}
+outwin.document.writeln("</table>");
+outwin.document.writeln("<p>");
+outwin.document.writeln("<form>");
+outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+outwin.document.writeln("</form><p><p>");
+outwin.document.writeln("<p>© Copyright: Owen Duffy 2005, 2025. All rights reserved.</p>");
+outwin.document.writeln("</BODY></html>");
+outwin.document.close();
+outwin.focus();
+return true;
+}
+
+//--></script>
+<body onload="return init();">
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Field strength / receive power converter</h1>
+<p>This little converter transforms a selected specification of field strength
+or received power to the other.</p>
+<form method="POST" name="f1" >
+    <table cellpadding="0" cellspacing="5" class="auto-style3" style="width: 750">
+		<tr>
+			<td colspan="3" style="">Title: <input type="text" name="title" size="71" tabindex="1"></td>
+		</tr>
+		<tr>
+			<td class="auto-style5">Measurement
+			</td>
+			<td> <select size="1" name="meastype" tabindex="2">
+    <option selected>Field Strength (dB&#956;V/m)</option>
+    <option>Field Strength (&#956;V/m)</option>
+    <option>Field Strength dB&#956;A/m</option>
+    <option>Field Strength &#956;A/m</option>
+    <option>Power flux density (dBW/m^2)</option>
+    <option>Power flux density (W/m^2)</option>
+    <option>Rx voltage - external (dB&#956;V)</option>
+    <option>Rx voltage - external (&#956;V)</option>
+    <option>Rx power - external (dBm)</option>
+    <option>Rx power - external (W)</option>
+    <option>Rx voltage - total (dB&#956;V)</option>
+    <option>Rx voltage - total (&#956;V)</option>
+    <option>Rx power - total (dBm)</option>
+    <option>Rx power - total (W)</option>
+  	<option>Rx S/N (dB)</option>
+    <option>Rx (S+N)/N (dB)</option>
+    <option>External Noise Figure (dB)</option>
+    <option>External Noise Temperature (K)</option>
+    <option>Solar Flux Units</option>
+    <option>Jansky</option>
+    <option>EIRP (dBm)</option>
+	<option>EIRP (W)</option>
+  	<option>Excess Noise Ratio (dB)</option>
+  </select> 
+  <input type="text" name="meas" size="10" value="30" tabindex="3" ></td>
+			<td>Include rx internal noise in rx results:&nbsp;<input name="irin" type="checkbox" value="irin" tabindex="4"></td>
+		</tr>
+		<tr>
+			<td class="auto-style5">Rx</td>
+			<td> 
+			<select size="1" name="rxpt" tabindex="5" style="width: 170px; height: 22px;">
+    <option selected="">Noise Figure (dB)</option>
+    <option>Noise temperature (K)</option>
+  </select>&nbsp; 
+			<input type="text" name="rxp" size="10" value="10" tabindex="6" style="height: 22px"></td>
+			<td>New results window for each calc:<input name="newwin" type="checkbox" value="irin" tabindex="7"></td>
+		</tr>
+		<tr>
+			<td class="auto-style5">&nbsp;</td>
+			<td> 
+			Extra rx noise (K)&nbsp; 
+			<input type="text" name="ein" size="10" value="0" tabindex="8" style="height: 22px"></td>
+			<td>&nbsp;</td>
+		</tr>
+		</table>
+	<p>&nbsp; </p>
+  <div align="left">
+    <table cellpadding="0" cellspacing="5" class="auto-style3" style="width: 750">
+      <tr>
+        <td colspan="2" align="center" class="auto-style2">Field strength</td>
+        <td colspan="2" align="center" class="auto-style2">Receiver</td>
+      </tr>
+      <tr>
+        <td class="auto-style4">FS Bandwidth (Hz)</td>
+        <td class="auto-style1">
+		<input type="text" name="fsbw" size="10" value="1" tabindex="9"></td>
+        <td class="auto-style4">Rx Bandwidth (Hz)</td>
+        <td class="auto-style1">
+		<input type="text" name="rxbw" size="10" value="1" tabindex="10"></td>
+      </tr>
+      <tr>
+        <td class="auto-style4">Distance to source (m)</td>
+        <td class="auto-style1">
+		<input type="text" name="fsd" size="10" value="1" tabindex="11"></td>
+        <td class="auto-style4">Distance to source (m)</td>
+        <td class="auto-style1">
+		<input type="text" name="rxd" size="10" value="1" tabindex="12"></td>
+      </tr>
+      <tr>
+        <td class="auto-style4">Frequency (MHz)</td>
+        <td class="auto-style1">
+		<input type="text" name="frequency" size="10" value="10" tabindex="13"></td>
+        <td class="auto-style4">Receiver input resistance (&Omega;)</td>
+        <td class="auto-style1">
+		<input type="text" name="r" size="5" value="50" tabindex="14"></td>
+      </tr>
+      <tr>
+        <td class="auto-style4">Distance exponent</td>
+        <td class="auto-style1">
+		<input type="text" name="de" size="10" value="2" tabindex="15"></td>
+        <td class="auto-style4"><select name="gt" tabindex="16">
+		<option selected="">Antenna gain (dBi)</option>
+		<option>Antenna Factor (dB/m)</option>
+		</select></td>
+        <td class="auto-style1">
+		<input type="text" name="antgain" size="10" value="0" tabindex="17"></td>
+      </tr>
+      <tr>
+        <td class="auto-style4">&nbsp;</td>
+        <td class="auto-style1">
+		&nbsp;</td>
+        <td class="auto-style4">Feed line loss (dB)</td>
+        <td class="auto-style1">
+		<input type="text" name="fll" size="10" value="0" tabindex="18"></td>
+      </tr>
+    </table>
+  </div>
+  <p>
+  <input type="button" value="Calculate" name="Calc" OnClick="return calc(this.form)" tabindex="19"><input type="reset" value="Reset" name="B2" tabindex="20"></p>
+</form>
+<p>This calculator assumes a point source and plane wave conditions. Plane wave
+conditions do not apply very close to the source.</p>
+<p>The Field strength column sets the conditions for determination of field 
+strength from the chosen scenario. The Receiver column sets conditions for 
+calculatation at the receiver which may be at a different distance from the 
+source than the Field strength conditions.</p>
+<p>Power and power density is adjusted by the relative bandwidths and distances.</p>
+<p><b>Example 1</b>: calculate the noise power in a 2000Hz wide receiver at 7MHz
+with a -1dBi
+antenna at 1000m distance from the source, if the broadband source has a field strength of
+30&mu;V/m in 9000Hz bandwidth at 30m distance from the source (FCC 15.209
+limit). Answer: -103dBm (S4 in S-meter terms, and well above expected lowest
+ambient noise).</p>
+<p><b>Example 2</b>: if the noise power in a 2500Hz wide receiver at 7MHz with a -1dBi
+antenna is -53dBm (~S9+20dB), what is the field strength of a broadband source
+in 9000Hz bandwidth in dB&mu;V/m?&nbsp; Answer: 47.7dB&mu;V/m (hint: use the
+same distance to source for both Field Strength and Receiver, the value doesn't
+matter, so long as it is greater than zero).</p>
+<p><b>Example 3</b>: if the external noise figure is 60dB on 3.5MHz and antenna 
+gain is -20dBi, what is the 50&#937; receiver voltage
+in 2000Hz bandwidth in &mu;V?&nbsp; Answer: 2.001&#956;V (hint: use the
+same distance to source for both Field Strength and Receiver, the value doesn't
+matter, so long as it is greater than zero).</p>
+<p>Note that for non-directional noise sources (eg background sky noise) you 
+will want to set the antenna gain to 0dBi, as the power captured is independent 
+of antenna gain.</p>
+<p>If you're clever, you will have worked out you can download this page to your
+hard disk. If you're smart, you won't, you will run it from the web site and
+automatically take advantage of any updates.</p>
+<h1 style="color: rgb(0, 0, 153); font-weight: bold; font-size: 24pt; font-family: &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;, Arial, Helvetica; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">
+Links / references</h1>
+<ul style="list-style-image: url('http://u03.lan/calc/blubul1a.gif'); color: rgb(0, 51, 153); font-family: &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;, Arial, Helvetica; font-size: medium; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">
+	<li></li>
+</ul>
+<h1 style="color: rgb(0, 0, 153); font-weight: bold; font-size: 24pt; font-family: &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;, Arial, Helvetica; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; letter-spacing: normal; orphans: 2; text-align: start; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">
+Changes</h1>
+<div align="left" style="color: rgb(0, 51, 153); font-family: &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;, Arial, Helvetica; font-size: medium; font-style: normal; font-variant-ligatures: normal; font-variant-caps: normal; font-weight: 400; letter-spacing: normal; orphans: 2; text-indent: 0px; text-transform: none; widows: 2; word-spacing: 0px; -webkit-text-stroke-width: 0px; white-space: normal; text-decoration-thickness: initial; text-decoration-style: initial; text-decoration-color: initial;">
+	<table border="2" cellpadding="0" cellspacing="5" style="font-family: &quot;Trebuchet MS&quot;, &quot;Lucida Sans Unicode&quot;, Arial, Helvetica; font-style: normal;">
+		<tr>
+			<td><b>Version</b></td>
+			<td><b>Date</b></td>
+			<td><b>Description</b></td>
+		</tr>
+		<tr>
+			<td><b>1.01</b></td>
+			<td>01/01/2005</td>
+			<td>Initial.</td>
+		</tr>
+		<tr>
+			<td><b>2.11</b></td>
+			<td>06/04/2025</td>
+			<td>Display total rx NF etc.</td>
+		</tr>
+		<tr>
+			<td><b>1.03</b></td>
+			<td>&nbsp;</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td><b>1.04</b></td>
+			<td>&nbsp;</td>
+			<td>&nbsp;</td>
+		</tr>
+		<tr>
+			<td><b>1.05</b></td>
+			<td>&nbsp;</td>
+			<td>&nbsp;</td>
+		</tr>
+	</table>
+</div>
+<p>&nbsp;</p>
+<script language="Javascript">
+<!--
+//  document.writeln("<p>"+id);
+//--></script>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

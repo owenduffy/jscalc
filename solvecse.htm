@@ -1,0 +1,170 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Solve Cse for self resonant inductor</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+</style>
+<!--#include virtual="/phpinc/ga.htm" -->
+  <base target="_blank">
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript"></script>
+<script language="JavaScript" src="parsecomplex.js?v=".filemtime("parsecomplex.js") type="text/javascript"></script>
+<!--
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.1.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/3.3.7/js/bootstrap.js"></script>
+<script src="fmin.js"></script>
+-->
+
+
+<script>
+/*
+Copyright: 2022 Owen Duffy. All rights reserved.
+*/
+
+id='parres.htm';
+cse=1e-12
+
+function calcza(fr,xl,rl,cx){
+yl=new Complex(rl,xl).inverse();
+yc=new Complex(0,2*Math.PI*fr*cx);
+res=Complex.add(yl,yc);
+return Math.abs(res.arg());
+}
+
+function calccse1(x){
+return calcza(fr,xl,rl,x[0]*1e0);
+}
+
+function calc_cse(){
+fr=parseFloat(frmCalc.srf.value)*1e6;
+
+parsecomplex(frmCalc.rl,frmCalc.xl)
+rl=1.0*frmCalc.rl.value;
+frmCalc.xl.value=frmCalc.xl.value.replace(/(?:\+j)|(\-)j/,"$1")
+xl=1.0*frmCalc.xl.value
+y=new Complex(rl,xl).inverse();
+cse=-y.x/(2*Math.PI*fr);
+frmCalc.cse.value=(1e12*cse).toPrecision(3);
+}
+
+function rst(){
+frmCalc.cse.value="";
+}    
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Solve Cse for self resonant inductor</h1>
+<p>(***Experimental***)</p>
+<p>This calculator solves equivalent shunt capacitance to explain resonance of 
+an inductor.</p>
+<p>Enter known values for Rl, Xl at resonance and self resonant frequency SRF.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;Rl (&#937;)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="rl" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="2" type="text"></td>
+      </tr>
+        <tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;Xl (&#937;)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="xl" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="3" type="text"></td>
+        </tr>
+        <tr>
+        <td style="width: 155px"><span lang="en-au">&nbsp;SRF (MHz)</span></td>
+        <td style="width: 230px" class="auto-style6">
+		<input name="srf" size="30" maxlength="40" onfocus="rst(this.form)" tabindex="4" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="2">
+		<input value="Calculate Cse" onclick="calc_cse();" type="button" tabindex="5" >&nbsp;&nbsp;
+		&nbsp;&nbsp;
+		</td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		Cse (pF):
+		<input name="cse" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px">&nbsp;&nbsp; </td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+<h2>Example:</h2>
+<p>Find Cse for an inductor of calculated impedance 4.19e+3+j3.28e+3<span lang="en-au">&#937;</span> 
+and SRF 13.5MHz. Answer 1.37pF.</p>
+<h1>Links</h1>
+<p>&nbsp;</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>11/07/2024</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

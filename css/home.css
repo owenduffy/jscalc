@@ -1,0 +1,17 @@
+﻿/* containers for content */
+.HomeHdr {
+  margin: auto;
+  width: 750px;
+  position: relative;
+  height: 250px;
+}
+.HomeBdy {
+  margin: auto;
+  width: 750px;
+  position: relative;
+}
+.HomeFtr {
+  margin: auto;
+  width: 750px;
+  position: relative;
+}

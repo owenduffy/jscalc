@@ -1,0 +1,241 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate braid coverage</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+id='BraidCover.htm';
+
+//D,C,d,P,N
+
+function calc_u(){
+rst();
+pi=4*Math.atan(1);
+D=Math.abs(frmCalc.D.value);
+C=Math.abs(frmCalc.C.value);
+d=Math.abs(frmCalc.d.value);
+P=Math.abs(frmCalc.P.value);
+N=Math.abs(frmCalc.N.value);
+//frmCalc.freq.value=freq.toPrecision(3);
+
+a=Math.atan(2*pi*(D+2*d)*(P/C));
+F=N*P*d/Math.sin(a);
+pbc=(2*F-Math.pow(F,2))*100;
+frmCalc.pbc.value=pbc.toPrecision(3);
+}
+
+function rst(){
+frmCalc.pbc.value="";
+}    
+
+function load_ex1(form){
+  form.D.value="0.00295";
+  form.C.value="16";
+  form.d.value="0.000114";
+  form.P.value="220";
+  form.N.value="5.8";
+  return calc_u(form);
+  }
+
+function load_ex2(form){
+  form.D.value="0.00295";
+  form.C.value="16";
+  form.d.value="0.000125";
+  form.P.value="370";
+  form.N.value="7";
+  return calc_u(form);
+  }
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate braid coverage</h1>
+<p>This calculator calculates percentage braid cover using the method specified 
+in ANSI/SCTE 51 2007.</p>
+<div align="center">
+<center>
+<table border="2">
+  <caption>Fig 1: Definition of terms (from ANSI/SCTE 51 2007)</caption> <tbody>
+    <tr>
+      <td>
+	  <img height="346" src="BraidCover01.jpg" width="1051"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td>Diameter under braid </td>
+        <td>
+		<input name="D" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Carriers</td>
+        <td>
+		<input name="C" value="16" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Strand diameter<br>
+        </td>
+        <td>
+		<input name="d" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>Picks / length</td>
+        <td>
+		<input name="P" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td>Wires / carrier</td>
+        <td>
+		<input name="N" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="3" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td>Braid coverage (%)</td>
+        <td> 
+		<input name="pbc" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+      <td>
+        &nbsp;<input
+ value="Example 1" name="E1" onclick="return load_ex1(this.form)"
+ type="button">
+		<input
+ value="Example 2" name="E2" onclick="return load_ex2(this.form)"
+ type="button">
+ </td></tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>Use consistent length units for all input data, you may for example use cm, 
+m, inches, but be consistent.</p>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense.</p>
+<h1>Examples</h1>
+<div align="center">
+<center>
+<table border="2">
+  <caption>Fig 2: Examples</caption> <tbody>
+    <tr>
+      <td>
+	  <img height="533" src="BraidCover02.jpg" width="800"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>Fig&nbsp;2 shows two example RG58C/U style cables, dimensional units are based on 
+metres. They are:</p>
+<ol>
+	<li>Prolink RG58 CU at about A$0.45/m; and</li>
+	<li>Belden 8262 at about A$4/m.</li>
+</ol>
+<p>Example 1 clearly has a poorer braid, but for all the bad appearance, it is 
+78% coverage... you have to 'run the numbers' to find the actual coverage, 
+especially when the cover becomes uneven. Once coverage drops below 90%, there 
+is insufficient braid to ensure that it is evenly distributed over the 
+dielectric. This cable is probably representative of better budget cables, and 
+it can be seen that the Belden 8262 is a better product (more wire, tighter 
+helix,&nbsp; gives better coverage) it is nearly ten times the price in 
+Australia.</p>
+<p>To use the calculator effectively, you must have quite accurate measurements 
+of the braid strands, and that is probably beyond a digital caliper, I use a 
+micrometer.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>31/08/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

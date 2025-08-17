@@ -1,0 +1,315 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Measuring RF impedance by the three voltmeter method</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style4 {
+	  border-left: 2px solid #C0C0C0;
+	  border-right-style: solid;
+	  border-right-width: 2px;
+	  border-top: 2px solid #C0C0C0;
+	  border-bottom-style: solid;
+	  border-bottom-width: 2px;
+  }
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+var id='z3vm.htm';
+
+function calc_u(){
+rst();
+pi=4*Math.atan(1);
+v1=Math.abs(frmCalc.v1.value);
+v2=Math.abs(frmCalc.v2.value);
+v3=Math.abs(frmCalc.v3.value);
+rr=Math.abs(frmCalc.rr.value);
+z0=Math.abs(frmCalc.z0.value);
+frmCalc.v1.value=v1.toPrecision(9);
+frmCalc.v2.value=v2.toPrecision(9);
+frmCalc.v3.value=v3.toPrecision(9);
+frmCalc.rr.value=rr.toPrecision(9);
+frmCalc.z0.value=z0.toPrecision(9);
+
+if(v1>v2 && v1>v3 && v1<=v2+v3){
+  mzx=v3/v2*rr;
+  costheta=-(Math.pow(v2,2)+Math.pow(v3,2)-Math.pow(v1,2))/(2*v2*v3);
+  if(costheta>=0){
+    theta=Math.acos(costheta)*180/pi;
+    rx=mzx*costheta;
+    xx=mzx*Math.pow(1-Math.pow(costheta,2),0.5);
+    frmCalc.rx.value=rx.toPrecision(4);
+    frmCalc.xx.value=xx.toPrecision(4);
+    frmCalc.zm.value=(Math.sqrt(rx*rx+xx*xx)).toPrecision(4);
+    frmCalc.zp.value=theta.toPrecision(4);
+    }
+  zo=new Complex(z0,0);
+  zl=new Complex(rx,xx);
+  rho=Complex.divide(Complex.subtract(zl,zo),Complex.add(zl,zo)).abs();
+  vswr=(1+rho)/(1-rho);
+  frmCalc.vswr.value=vswr.toPrecision(3);
+  }
+}
+
+
+function rst(){
+frmCalc.rx.value="";
+frmCalc.xx.value="";
+frmCalc.zm.value="";
+frmCalc.zp.value="";
+frmCalc.vswr.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Measuring RF impedance by the three voltmeter method</h1>
+<p>There is a range of methods of measuring impedance, and today some using very 
+sophisticated techniques come within the budget of hams. For some reason, the 
+availability of these instruments has stunted thinking in applying simple 
+techniques to the impedance measurement problem, and those whose budget does not 
+extend to the latest technology cry that they are disadvantaged.</p>
+<p>Well, the new technology wasn't there is the past, yet we made do with 
+simpler, even if less convenient and less accurate methods.</p>
+<h1>Method</h1>
+<p>An old technique for measuring RF impedance which uses a very inexpensive 
+test box was to insert a known resistor between a steady source and load, and to 
+measure the magnitude of the RF voltage across the three elements:</p>
+<ul>
+	<li>source (V1);</li>
+	<li>series reference resistor (V2); and</li>
+	<li>load (V3).</li>
+</ul>
+<p>Since these three voltages appear in a loop, by Kirchoff's Voltage Law, the 
+sum of these voltages having regard to their magnitude and phase is zero. If we 
+measure the magnitudes of each of the three voltages, we have sufficient 
+information to calculate their phase relationships, and from that, the unknown 
+load impedance can be calculated.</p>
+<table border="2" cellpadding="0" cellspacing="5" class="TableCentre">
+  <caption>Fig 1: Phasor diagram</caption> <tbody>
+    <tr>
+      <td><img height="404" src="z3vm01.png" width="851"></td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+<p>Above is a phasor diagram of the voltages V1, V2 and V3 as a result of a 
+complex load with series equivalent voltages of VR and VX.</p>
+<p>The cosine of angle &#952; can be calculated from V1, V2, and V3, but &#952; can have a 
+positive or negative value, meaning X may be capacitive or inductive. Since the 
+same current flows through Rx as Rr, Rx=V3/V2*Rr*Cos(&#952;) and 
+Xx=V3/V2*Rr*(1-Cos(&#952;)^2)^0.5. The solution of these triangles is a bit tedious, 
+a calculator is provided below.</p>
+<p>In the example in Fig&nbsp;1, when the source is adjusted so that V1 is 10V, V2 is 
+4.789V and V3 is 5.747V. This gives Rx=48&#937; and Xx=36&#937;.</p>
+<table border="2" cellpadding="0" cellspacing="5" class="TableCentre">
+  <caption>Fig 2 Example measurement box</caption> <tbody>
+    <tr>
+      <td><img height="571" src="z3vm02.png" width="536"></td>
+    </tr>
+  </tbody>
+</table>
+<p>&nbsp;</p>
+<p>Above is a circuit of a test box, the RF source is connected at the left, and 
+the unknown load at the right. R1 is critical, it needs to be a known value 
+non-inductive resistor and capable of dissipating a couple of watts (eg two 100&#937; 
+carbon film 1W resistors in parallel is fine for HF).</p>
+<p>If the input voltage is 10-15Vpk, the response of the detectors in the range 
+of interest if fairly linear. At higher voltages, the diodes may be damaged, at 
+less than 5Vpk in, linearity and accuracy are compromised significantly.</p>
+<p>The detector circuits provide three DC voltages V1, V2, V3 proportional to 
+the magnitude of the RF voltage across the three elements and which can be 
+measured with a DMM.</p>
+<table border="2" cellpadding="0" cellspacing="5" class="TableCentre">
+  <caption>Fig 2: Detector from VK5JST analyser</caption> <tbody>
+    <tr>
+      <td><img height="518" src="z3vm03.png" width="984"></td>
+    </tr>
+  </tbody>
+</table>
+<p>Fig&nbsp;2 above is the detector circuit extracted from the VK5JST analyser. It is 
+an equally good alternative. The reason an RFC is used in Fig&nbsp;1 is that it 
+balances the three channels a little better, but the accuracy improvement is 
+trivial compared to the accuracy of the instrument overall.</p>
+<h1>Calculator</h1>
+<p>This calculator solves takes the three measured voltages and calculates Rx 
+and |Xx|. The sign of Xx is not given by this method, and needs to be found by 
+some auxiliary test (like inferring it from change in |Xx| with change in 
+frequency). BTW, plenty of low end impedance measurement instruments have this 
+limitation, eg the prolific MFJ-259B.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td>V1 (V)</td>
+        <td>
+		<input name="v1" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>V2 (V)</td>
+        <td>
+		<input name="v2" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>V3 (V)<br>
+        </td>
+        <td>
+		<input name="v3" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>R1 (&#937;)</td>
+        <td>
+		<input name="rr" value="50" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>Zo (&#937;)</td>
+        <td>
+		<input name="z0" value="50" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="3" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td>R (&#937;)</td>
+        <td>
+		<input name="rx" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>|X| (&#937;)</td>
+        <td>
+		<input name="xx" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>|Z| (&#937;)</td>
+        <td>
+		<input name="zm" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>|Phase| (&deg;)</td>
+        <td>
+		<input name="zp" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>VSWR</td>
+        <td>
+		<input name="vswr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. VSWR is calculated wrt Zo. If V1&gt;V2+V3 it is a 
+measurement error, no 
+results can be calculated. NaN means Not a Number, check the input values.</p>
+<table class="auto-style5">
+<caption>Table 1: Input field descriptions</caption>
+	<tr>
+		<td class="auto-style4"><strong>Input field</strong></td>
+		<td class="auto-style4"><strong>Meaning</strong></td>
+	</tr>
+	<tr>
+		<td class="auto-style4">V1-3</td>
+		<td class="auto-style4">The voltages read with a high impedance 
+		voltmeter (preferably DMM)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4">Rr</td>
+		<td class="auto-style4">The reference resistor from the circuit used.</td>
+	</tr>
+	<tr>
+		<td class="auto-style4">Zo&nbsp;</td>
+		<td class="auto-style4">Impedance for calculation of VSWR</td>
+	</tr>
+	</table>
+<h1>Links</h1>
+<ul>
+	<li><a href="../antenna/misc/isdr.htm">In pursuit of dipole resonance with an
+MFJ259B</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>03/06/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

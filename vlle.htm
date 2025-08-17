@@ -1,0 +1,580 @@
+
+
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate initial load line of valve RF amplifier</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style3 {
+	  text-align: center;
+  }
+  .auto-style4 {
+	  border-left: 2px solid #C0C0C0;
+	  border-right-style: solid;
+	  border-right-width: 2px;
+	  border-top: 2px solid #C0C0C0;
+	  border-bottom-style: solid;
+	  border-bottom-width: 2px;
+  }
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+</head>
+<script language="JavaScript" type="text/javascript">
+id='vlle.js v1.03';
+    
+function calc_u(){
+rst();
+pi=3.14;
+vs=parseFloat(frmCalc.vs.value);
+vgk=parseFloat(frmCalc.vgk.value);
+vakmin=parseFloat(frmCalc.vakmin.value);
+vkbias=parseFloat(frmCalc.vkbias.value);
+po=Math.abs(frmCalc.po.value);
+ne=Math.abs(frmCalc.ne.value);
+pv=Math.floor(Math.abs(frmCalc.pv.value));
+
+
+switch(document.frmCalc.cl.selectedIndex){
+case 0:
+  iarfi=1.0;
+  iadci=1.0;
+  break;
+case 1:
+  iarfi=0.5;
+  iadci=0.3183098237659502;
+  break;
+case 2:
+  iarfi=0.39100203896629426;
+  iadci=0.21799538186468387;
+  break;
+}
+iarmsi=iarfi*Math.pow(2,-0.5);
+frmCalc.iarfi.value=iarfi.toPrecision(4);
+frmCalc.iarmsi.value=iarmsi.toPrecision(4);
+
+switch(document.frmCalc.config.selectedIndex){
+case 0:
+  vakdc=vs-vkbias;
+  vak=vs-vakmin-vkbias;
+  break;
+case 1:
+  vakdc=vs+vgk-vkbias;
+  vak=vs+vgk-vakmin-vkbias;
+  break;
+}
+
+frmCalc.vakdc.value=vakdc.toPrecision(4);
+frmCalc.vak.value=vak.toPrecision(4);
+ae=(iarfi*(vakdc-vakmin)/2)/(iadci*vakdc)*100;
+frmCalc.ae.value=ae.toPrecision(4);
+parf=po/ne*100;
+frmCalc.parf.value=parf.toPrecision(4);
+padiss=parf*(1/ae*100-1);
+frmCalc.padiss.value=padiss.toPrecision(4);
+switch(document.frmCalc.config2.selectedIndex){
+
+case 0:
+  ia=parf*2/vak/iarfi;
+  iarms=ia*iarmsi;
+  iarf=ia*iarfi;
+  rl=(parf/Math.pow(iarms,2));
+  frmCalc.rl.value=rl.toPrecision(4);
+  iadc=ia*iadci;
+  break;
+case 1:
+  ia=parf*2/(vak*2)/iarfi/2*2;
+  iarms=ia*iarmsi*2/2;
+  iarf=ia*iarfi*2/2;
+  frmCalc.rlaa.value=(parf/Math.pow(iarms,2)).toPrecision(4);
+  rl=(parf/Math.pow(iarms,2)/2);
+  iadci=2*iadci;
+  iadc=ia*iadci;
+  break;
+}
+frmCalc.iadci.value=iadci.toPrecision(4);
+frmCalc.ia.value=ia.toPrecision(4);
+frmCalc.iarms.value=iarms.toPrecision(4);
+frmCalc.iadc.value=iadc.toPrecision(4);
+frmCalc.iarf.value=iarf.toPrecision(4);
+frmCalc.lli2.value=(0).toPrecision(4);
+frmCalc.llv1.value=(0).toPrecision(4);
+frmCalc.eff.value=(ae*ne/100).toPrecision(4);
+
+switch(document.frmCalc.cl.selectedIndex){
+case 0:
+//  frmCalc.lli1.value=((vakdc+vak)/rl).toPrecision(4);
+  frmCalc.llv1.value=(vakdc-vak).toPrecision(4);
+  frmCalc.lli1.value=(2*ia/pv).toPrecision(4);
+  frmCalc.llv2.value=(vakdc+vak).toPrecision(4);
+  break;
+case 1:
+//  frmCalc.lli1.value=(vakdc/vak*ia).toPrecision(4);
+  frmCalc.llv1.value=(vakdc-vak).toPrecision(4);
+  frmCalc.lli1.value=(ia/pv).toPrecision(4);
+  frmCalc.llv2.value=vakdc.toPrecision(4);
+  break;
+case 2:
+//  frmCalc.lli1.value=(vakdc/vak*ia).toPrecision(4);
+  frmCalc.llv1.value=(vakdc-vak).toPrecision(4);
+  frmCalc.lli1.value=(ia/pv).toPrecision(4);
+  frmCalc.llv2.value=vakdc.toPrecision(4);
+  break;
+}
+}
+
+function rst(){
+frmCalc.vakdc.value="";
+frmCalc.vak.value="";
+frmCalc.iarfi.value="";
+frmCalc.iadci.value="";
+frmCalc.iarmsi.value="";
+frmCalc.ae.value="";
+frmCalc.parf.value="";
+frmCalc.padiss.value="";
+frmCalc.ia.value="";
+frmCalc.iarms.value="";
+frmCalc.iadc.value="";
+frmCalc.iarf.value="";
+//frmCalc.iarfrms.value="";
+//frmCalc.iarfrms2.value="";
+frmCalc.rl.value="";
+frmCalc.llv1.value="";
+frmCalc.llv2.value="";
+frmCalc.lli1.value="";
+frmCalc.lli2.value="";
+frmCalc.eff.value="";
+frmCalc.rlaa.value="";
+//frmCalc.idc.value="";
+}
+</script>
+
+<body>
+  
+  <head>
+  <style type="text/css">
+.auto-style1 {
+	font-size: xx-large;
+	font-family: Arial, Helvetica, sans-serif;
+}
+.auto-style6 {
+	text-align: right;
+}
+</style>
+  </head>
+
+  <table border="0" cellpadding="0" cellspacing="5" width="100%">
+    <tr>
+      <td width="50%" class="auto-style1"><a href="/index.htm">OwenDuffy.net</a>&nbsp;</td>
+      <td width="50%"><p align="right">
+      </td>
+    </tr>
+  </table>
+<p></p>
+
+
+<hr>
+
+
+<h1>Calculate initial load line of valve RF amplifier</h1>
+<p>This calculator calculates some key values for operation of a valve RF 
+amplifier with resonant load, and points on an intitial load line for further 
+modelling with the <a href="../tx/concept/TriodeClassB/index.htm">Designing the operating point for a grounded grid Triode Class B RF amplifier</a>.</p>
+<p>Key assumptions of the calculator are:</p>
+<ul>
+	<li>linear device transfer characteristic;</li>
+	<li>360&deg; conduction angle for Class A;</li>
+	<li>180&deg; conduction angle for Class B; and</li>
+	<li>120&deg; conduction angle for Class C.</li>
+</ul>
+<p>Class AB RF amplifiers usually operate so close to Class B conduction angle 
+that Class B assumptions are quite reasonable for an initial load line 
+estimate, in fact the greatest source of error is the device non-linearity 
+rather than conduction angle assumptions.</p>
+<p>The method used by this calculator is described in detail at
+	  <a href="../tx/concept/TriodeClassB/index.htm">Designing the operating point for a grounded grid Triode Class B RF amplifier</a>.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td class="auto-style6">v1.03</td>
+      </tr>
+      <tr>
+        <td colspan="5">
+		<input name="title" size="100" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td>Vs (V)</td>
+        <td><input name="vs" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="1" type="text"></td>
+        <td>&nbsp;</td>
+        <td>Po (W)</td>
+        <td>
+		<input name="po" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+      </tr>
+      <tr>
+        <td>Vgk (V)<br>
+        </td>
+        <td>
+		<input name="vgk" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        <td>&nbsp;</td>
+        <td>NW eff (%)</td>
+        <td>
+		<input name="ne" value="100" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="4" type="text"></td>
+      </tr>
+      <tr>
+        <td>Vak min (V)</td>
+        <td>
+		<input name="vakmin" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Class</td>
+        <td>
+        <select name="cl" onfocus="rst(this.form)" tabindex="6">
+		<option value="A">A</option>
+<option value="B" selected="selected">B</option>
+<option value="C">C</option>
+</select></td>
+      </tr>
+      <tr>
+        <td>Vk bias (V)</td>
+        <td>
+		<input name="vkbias" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="7" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Parallel valves</td>
+        <td>
+		<input name="pv" value="1" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="8" type="text"></td>
+      </tr>
+     <tr>
+        <td>Configuration
+        </td>
+        <td>
+        <select name="config" onfocus="rst(this.form)" tabindex="9">
+<option value="C" selected="selected">common cathode</option>
+<option value="G">common grid</option>
+</select>
+        
+        <br>
+         </td>
+        <td>
+        &nbsp;</td>
+        <td>
+        <select name="config2" onfocus="rst(this.form)" tabindex="10">
+<option value="s" selected="">single ended</option>
+<option value="p">push-pull</option>
+</select></td>
+        <td>
+        &nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="11" ></td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td>Vak DC (V)</td>
+        <td>
+		<input name="vakdc" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Ia</td>
+        <td>
+		<input name="ia" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>Vak (V)</td>
+        <td>
+		<input name="vak" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Ia RF</td>
+        <td>
+		<input name="iarf" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+      <tr>
+        <td>Ia RF / I (pu)</td>
+        <td>
+		<input name="iarfi" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Ia RF RMS</td>
+        <td>
+		<input name="iarms" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+ <tr>
+        <td>Ia DC / I (pu)</td>
+        <td>
+		<input name="iadci" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Ia DC</td>
+        <td>
+		<input name="iadc" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+ <tr>
+        <td>Ia RMS / I (pu)</td>
+        <td>
+		<input name="iarmsi" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Rl</td>
+        <td>
+		<input name="rl" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+ <tr>
+        <td>Anode eff (%)</td>
+        <td>
+		<input name="ae" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		Rlaa</td>
+        <td>
+		<input name="rlaa" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+ <tr>
+        <td>Eff (%)</td>
+        <td>
+		<input name="eff" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+      </tr>
+ <tr>
+        <td>Pa RF</td>
+        <td>
+		<input name="parf" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+      </tr>
+ <tr>
+        <td>Pa diss</td>
+        <td>
+		<input name="padiss" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+      </tr>
+ <tr>
+        <td class="auto-style3" colspan="5">Initial Load Line</td>
+      </tr>
+    	<tr>
+        <td class="auto-style3">Vak</td>
+        <td class="auto-style3">
+		Ia</td>
+        <td class="auto-style3">
+		&nbsp;</td>
+        <td class="auto-style3">
+		Vak</td>
+        <td class="auto-style3">
+		Ia</td>
+        </tr>
+		<tr>
+        <td>
+		<input name="llv1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		<input name="lli1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		&nbsp;</td>
+        <td>
+		<input name="llv2" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td>
+		<input name="lli2" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+<p>All values are peak unless annotated otherwise. RF annotation means Radio 
+Frequency component at the fundamental frequency.</p>
+<table class="auto-style5">
+<caption>Table 1: Input field descriptions</caption>
+	<tr>
+		<td class="auto-style4"><strong>Input field</strong></td>
+		<td class="auto-style4"><strong>Meaning</strong></td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Vs</strong></td>
+		<td class="auto-style4">Anode DC power supply voltage (loaded)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Vgk</strong></td>
+		<td class="auto-style4">Peak grid - cathode voltage (not required<br>for 
+		common cathode configuration)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Vak min</strong></td>
+		<td class="auto-style4">Minimum instantaneous anode - cathode voltage</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Vk bias</strong></td>
+		<td class="auto-style4">Cathode bias voltage</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Po</strong></td>
+		<td class="auto-style4">Required RF power output</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>NWeff</strong></td>
+		<td class="auto-style4">Output network efficiency (typically ~95%)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Class</strong></td>
+		<td class="auto-style4">Amplifier class (A, B, C)</td>
+	</tr>
+	<tr>
+		<td class="auto-style4"><strong>Configuration</strong></td>
+		<td class="auto-style4">Amplifier configuration (CC, CG), single ended 
+		or push-pull</td>
+	</tr>
+</table>
+<h1>ARRL</h1>
+<p>The ARRL Handbook has a formula with a bunch of K factors for different 
+classes, and they explain 
+as <q>K = a constant that approximates the (fundamental) RMS current to dc [sic] current ratio 
+appropriate for each class.</q> Their factor K captures more than that, even if 
+poorly. Their method implies that Vak&nbsp;min is proportional to DC supply voltage, 
+but it isn't. The ARRL method is not sensitive to whether a PA is common cathode 
+or common grid configuration. The method described in this article and used in 
+the calculator is a more accurate model than the ARRL formula.</p>
+<p>Many other design tools are based on the ARRL's method and K factors, or 
+similar.</p>
+<h1>Links</h1>
+<ul>
+    <li>
+	  <a href="../tx/concept/TriodeClassB/index.htm">Designing the operating point for a grounded grid Triode Class B RF amplifier</a></li>
+	<li><a href="../tx/RFPATPC/index.htm">RF Power Amplifier Tube Performance Computer</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>22/05/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>01/02/2014</td>
+      <td>Added push-pull option.</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>24/03/2025</td>
+      <td>Fixed Iadc per tube</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<script language="Javascript">
+<!--
+  document.writeln("<p>"+id+"</p>");
+//--></script>
+
+
+<hr>
+
+<script language="JavaScript" type="text/javascript">
+<!-- Begin code
+if(top!=self) top.location.href=self.location.href
+// End code -->
+</script>
+<p>&copy; Copyright:
+Owen Duffy 1995, 2025. All rights reserved. <a href="https://owenduffy.net/disclaimer.htm" target="_blank">Disclaimer</a>.</p>
+<p><br>
+</p>
+
+</body>
+</html>

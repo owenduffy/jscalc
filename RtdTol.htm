@@ -1,0 +1,298 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>RTD tolerance calculator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+
+function t2r(r0,t){
+A=3.9083e-3;
+B=-5.7750e-7;
+C=-4.1830e-12;
+if(t<0) rt=r0*(1+A*t+B*t*t+C*(t-100)*t*t*t)
+else rt=r0*(1+A*t+B*t*t+C*(t-100)*t*t*t);
+return rt;
+}
+
+function calc_u(){
+r0=1.0*frmCalc.r0.value;
+tx=1.0*frmCalc.tx.value;
+
+if(frmCalc.TType.selectedIndex==1){tx=tx-273.15;}
+if(frmCalc.TType.selectedIndex==2){tx=5/9*(tx-32)}
+
+tolb=0.3+0.005*Math.abs(tx);
+tola=0.15+0.002*Math.abs(tx);
+
+frmCalc.rbnom.value=(t2r(r0,tx)).toPrecision(6);
+frmCalc.rbmin.value=(t2r(r0,tx-tolb)).toPrecision(6);
+frmCalc.rbmax.value=(t2r(r0,tx+tolb)).toPrecision(6);
+frmCalc.ranom.value=(t2r(r0,tx)).toPrecision(6);
+frmCalc.ramin.value=(t2r(r0,tx-tola)).toPrecision(6);
+frmCalc.ramax.value=(t2r(r0,tx+tola)).toPrecision(6);
+frmCalc.rd3nom.value=(t2r(r0,tx)).toPrecision(6);
+frmCalc.rd3min.value=(t2r(r0,tx-tolb/3)).toPrecision(6);
+frmCalc.rd3max.value=(t2r(r0,tx+tolb/3)).toPrecision(6);
+frmCalc.rd10nom.value=(t2r(r0,tx)).toPrecision(6);
+frmCalc.rd10min.value=(t2r(r0,tx-tolb/10)).toPrecision(6);
+frmCalc.rd10max.value=(t2r(r0,tx+tolb/10)).toPrecision(6);
+
+if(frmCalc.TType.selectedIndex==0 || frmCalc.TType.selectedIndex==1){
+  frmCalc.tolb.value=tolb.toPrecision(3);
+  frmCalc.tola.value=tola.toPrecision(3);
+  frmCalc.told3.value=(tolb/3).toPrecision(3);
+  frmCalc.told10.value=(tolb/10).toPrecision(3);
+  }
+
+if(frmCalc.TType.selectedIndex==2){
+  frmCalc.tolb.value=(9/5*tolb).toPrecision(3);
+  frmCalc.tola.value=(9/5*tola).toPrecision(3);
+  frmCalc.told3.value=(9/5*tolb/3).toPrecision(3);
+  frmCalc.told10.value=(9/5*tolb/10).toPrecision(3);
+  }
+}
+
+function rst(){
+  frmCalc.tolb.value="";
+  frmCalc.tola.value="";
+  frmCalc.told3.value="";
+  frmCalc.told10.value="";
+  frmCalc.rbnom.value="";
+  frmCalc.rbmin.value="";
+  frmCalc.rbmax.value="";
+  frmCalc.ranom.value="";
+  frmCalc.ramin.value="";
+  frmCalc.ramax.value="";
+  frmCalc.rd3nom.value="";
+  frmCalc.rd3min.value="";
+  frmCalc.rd3max.value="";
+  frmCalc.rd10nom.value="";
+  frmCalc.rd10min.value="";
+  frmCalc.rd10max.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>RTD tolerance calculator (DIN EN 60751:2009)</h1>
+<p>This calculator calculates the RTD temperature tolerance permitted by DIN EN 
+60751:2009.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+        <td style="width: 75px">&nbsp;</td>
+        <td style="width: 75px">&nbsp;</td>
+        <td style="width: 75px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="5" style="height: 27px">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+        <tr>
+        <td style="width: 132px">T</td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="tx" value="" size="10" maxlength="20" onfocus="rst(this.form)"
+ tabindex="2" type="text" ></td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 132px">&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		<font face="Arial">
+        <select size="1" name="TType" onfocus="rst(this.form)" tabindex="3" style="width: 68px">
+        <option selected="">C</option>
+        <option>K</option>
+        <option>F</option>
+        </select></font></td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        </tr>
+      <tr>
+        <td style="width: 132px">R0 (R @ 0&deg;C)</td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="r0" value="100" size="10" maxlength="20" onfocus="rst(this.form)"
+ tabindex="4" type="text" ></td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 75px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="5" ></td>
+        <td style="width: 75px">
+		&nbsp;</td>
+        <td style="width: 75px">
+		&nbsp;</td>
+        <td style="width: 75px">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+        <td style="width: 75px">&nbsp;</td>
+        <td style="width: 75px">&nbsp;</td>
+        <td style="width: 75px">&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 132px; height: 27px;"></td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		Temperature tolerance </td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		Rmin</td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		Rnom</td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		Rmax</td>
+        </tr>
+        <tr>
+        <td style="width: 132px">Class B</td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="tolb" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rbmin" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rbnom" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rbmax" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 132px">Class A</td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="tola" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="ramin" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="ranom" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="ramax" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 132px">1/3 DIN</td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="told3" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rd3min" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rd3nom" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        <td style="width: 75px" class="auto-style6">
+		<input name="rd3max" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 132px; height: 27px;">1/10 DIN</td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		<input name="told10" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		<input name="rd10min" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		<input name="rd10nom" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 75px; height: 27px;" class="auto-style6">
+		<input name="rd10max" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>24/10/2017</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,247 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <script>
+  MathJax = {
+    tex: {inlineMath: [['\\(', '\\)']]},
+    chtml: { displayAlign: 'left' }
+  };
+  </script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Antenna gain calculator - three antenna method</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.1.20/require.min.js"></script>
+  <!--#include virtual="/phpinc/ga.htm" -->  <base target="_blank">
+  <style type="text/css">
+  .auto-style91 {
+	  border-style: solid;
+	  border-width: 2px;
+  }
+  .auto-style92 {
+	  border-width: 2px;
+  }
+  .auto-style93 {
+	  border-width: 2px;
+	  text-align: center;
+  }
+  </style>
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2022 Owen Duffy. All rights reserved.
+*/
+
+id='agctam.htm';
+
+function calc_u(){
+rst();
+c0=299792458;
+fr=Number(frmCalc.fr.value);
+rad=Number(frmCalc.rad.value);
+gfs=20*Math.log(c0/(fr*1e6*4*Math.PI*rad))/Math.log(10);
+g12=Number(frmCalc.s21db12.value)-gfs;
+g23=Number(frmCalc.s21db23.value)-gfs;
+g31=Number(frmCalc.s21db31.value)-gfs;
+//dynamically load math.js using require.js
+require(['https://cdnjs.cloudflare.com/ajax/libs/mathjs/10.1.0/math.js'],function (math){
+  const m=[[1,1,0],[0,1,1],[1,0,1]];
+  const x=math.lusolve(m,[g12,g23,g31]);
+  frmCalc.g1.value=x[0][0].toPrecision(3);
+  frmCalc.g2.value=x[1][0].toPrecision(3);
+  frmCalc.g3.value=x[2][0].toPrecision(3);
+  })
+}
+
+function rst(){
+frmCalc.g1.value="";
+frmCalc.g2.value="";
+frmCalc.g3.value="";
+}
+
+function load_ex1(form){
+form.reset();
+form.title.value="Example 1:";
+form.fr.value="144";
+form.rad.value="10.0";
+form.s21db12.value="-25.1";
+form.s21db23.value="-24.9";
+form.s21db31.value="-18.0";
+form.ant1.value="4el Yagi #1";
+form.ant2.value="1/2 wave dipole";
+form.ant3.value="4el Yagi #2";
+return calc_u(form);
+}
+
+function load_ex2(form){
+form.reset();
+form.title.value="Example 2:";
+form.fr.value="144";
+form.rad.value="10.0";
+form.s21db12.value="-25.1";
+form.s21db23.value="-32.2";
+form.s21db31.value="-24.3";
+form.ant1.value="4el Yagi S/N:004";
+form.ant2.value="1/2 wave dipole - red";
+form.ant3.value="1/2 wave dipole - black";
+return calc_u(form);
+}
+</script>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Antenna gain calculator - three antenna method</h1>
+<p>This calculator is designed to solve the gain of three antennas where 
+measurements are made of the path gain from a source to receiver using each of 
+the three combinations of the three antennas.</p>
+<p>The source and receiver could be a VNA, or it could be a signal generator and 
+calibrated power meter, or a spectrum analyser and tracking generaor. In the latter case, the calculated dB path loss is 
+entered for the s21dB fields of the form.</p>
+<p>The first input field and the label fields are for documentation (eg if you 
+screen capture the form).</p>
+<p>The calculator assumes the measurements are in the far field, sufficient 
+distance from the antenna to be true radiation propagation, and no multipath (eg 
+ground reflection). Distance is between phase centres of the antennas. This 
+method does not require the gain of any of the antennas be known.</p>
+
+<p>By rearranging the Friis transmission equation, we can write
+
+\(G_a+G_b=G_{ab}-20 log(\frac{c_0}{4 \pi f r})\)
+
+where all gain values G are in dB. WIth three antennas of unknown gain G1, G2 
+and G3, we can measure Gab for the various combinations (ie G12, G23, and G31) 
+and write three simultaneous equations. The solution of those 
+equations gives G1, G2 and G3. The measured G12, G23, and G31 are entered into 
+the calculator as s21dB<sub>12</sub>, s21dB<sub>23</sub>, and s21dB<sub>31</sub>. 
+The subscripts might imply an order, but s21dB<sub>32</sub> is equivalent to s21dB<sub>23</sub>.</p>
+<h1>Calculator</h1>
+&nbsp;<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style91" >
+    <tbody>
+      <tr>
+        <td colspan="3" class="auto-style92">
+		<input name="title" size="70" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+        <tr>
+        <td class="auto-style92" colspan="2">Frequency (MHz)</td>
+        <td class="auto-style92">
+		<input name="fr" size="10" maxlength="70" onfocus="rst(this.form)"
+ type="text" style="height: 22px" tabindex="2"></td>
+        </tr>
+        <tr>
+        <td class="auto-style92" colspan="2">Distance (m)</td>
+        <td class="auto-style92">
+		<input name="rad" size="10" maxlength="80" onfocus="rst(this.form)"
+ type="text" style="height: 22px" tabindex="3"></td>
+        </tr>
+        <tr>
+        <td class="auto-style92" colspan="2">s21dB<sub>12</sub></td>
+        <td class="auto-style92">
+		<input name="s21db12" size="10" maxlength="80" onfocus="rst(this.form)"
+ type="text" style="height: 22px" tabindex="4"></td>
+        </tr>
+		<tr>
+        <td class="auto-style92" style="height: 27px" colspan="2">s21dB<sub>23</sub></td>
+        <td class="auto-style92" style="height: 27px">
+		<input name="s21db23" size="10" maxlength="80" onfocus="rst(this.form)"
+ type="text" style="height: 22px" tabindex="5"></td>
+        </tr>
+		<tr>
+        <td class="auto-style92" colspan="2">s21dB<sub>31</sub></td>
+        <td class="auto-style92">
+		<input name="s21db31" size="10" maxlength="80" onfocus="rst(this.form)"
+ type="text" style="height: 22px" tabindex="6"></td>
+        </tr>
+        <tr>
+        <td class="auto-style92">
+		&nbsp;</td>
+        <td class="auto-style93">
+		<strong>Label</strong></td>
+        <td class="auto-style93">
+		<strong>Gain</strong></td>
+        </tr>
+        <tr>
+        <td class="auto-style92">Antenna 1</td>
+        <td class="auto-style92">
+		<input name="ant1" size="40" maxlength="60" onfocus="rst(this.form)"
+ tabindex="7" type="text"></td>
+        <td class="auto-style92">
+		<input name="g1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"> (dBi)</td>
+        </tr>
+        <tr>
+        <td class="auto-style92" style="height: 27px">Antenna 2</td>
+        <td class="auto-style92" style="height: 27px">
+		<input name="ant2" size="40" maxlength="60" onfocus="rst(this.form)"
+ tabindex="8" type="text"></td>
+        <td class="auto-style92" style="height: 27px">
+		<input name="g2" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"> (dBi)</td>
+        </tr>
+        <tr>
+        <td class="auto-style92">Antenna 3</td>
+        <td class="auto-style92">
+		<input name="ant3" size="40" maxlength="60" onfocus="rst(this.form)"
+ tabindex="9" type="text"></td>
+        <td class="auto-style92">
+		<input name="g3" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"> (dBi)</td>
+        </tr>
+        <tr>
+        <td class="auto-style92" colspan="3"> 
+		&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="10" >&nbsp; 
+		<input type="button"
+value="Example 1" name="B4" onclick="return load_ex1(this.form)" tabindex="11" />&nbsp;&nbsp; 
+		<input type="button"
+value="Example 2" name="B5" onclick="return load_ex2(this.form)" tabindex="12" /></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense. NaN means not a number, check the input values. 
+Make sure there are no embedded blanks in numeric values, &quot;- 25.1&quot; is evaluated 
+as 0 due to the embedded blank.</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>30/01/2022</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

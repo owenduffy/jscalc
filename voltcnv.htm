@@ -1,0 +1,212 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Convert Vpk-Vpp-Vrms-dBV-dBu-mW-dBm</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+.auto-style2 {
+	text-align: right;
+}
+.auto-style3 {
+	text-align: center;
+	background-color: #FFFFFF;
+}
+</style>
+  <!--#include virtual="/phpinc/ga.htm" -->
+</head>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+var id='voltcnv.htm';
+
+function qcalc(form,j){
+rl=+form.rl.value;
+switch(j){
+case 0:
+  form.vpk.blur();
+  vrms=Math.abs(form.vpk.value)/Math.pow(2,0.5);
+  break;
+case 1:
+  form.vrms.blur();
+  vrms=Math.abs(form.vrms.value);
+  break;
+case 2:
+  form.pwr.blur();
+  pwr=Math.abs(form.pwr.value);
+  vrms=Math.pow(pwr/1000*rl,0.5);
+  break;
+case 3:
+  form.dbm.blur();
+  dbm=+form.dbm.value;
+  vrms=Math.pow(Math.pow(10,dbm/10)*rl/1000,0.5);
+  break;
+case 4:
+  form.dbv.blur();
+  dbv=+form.dbv.value;
+  vrms=Math.pow(10,dbv/20);
+  break;
+case 5:
+  form.dbu.blur();
+  dbu=+form.dbu.value;
+  vrms=Math.pow(10,dbu/20)*Math.pow(600/1000,0.5);
+  break;
+case 6:
+  form.vpp.blur();
+  vrms=Math.abs(form.vpp.value)/2/Math.pow(2,0.5);
+  break;
+}
+vpk=vrms*Math.pow(2,0.5);
+form.vpk.value=vpk.toExponential(3);
+form.vpp.value=(2*vpk).toExponential(3);
+form.vrms.value=vrms.toExponential(3);
+pwr=Math.pow(vrms,2)/rl*1000;
+form.pwr.value=pwr.toExponential(3);
+dbm=10*Math.log(pwr)/Math.log(10);
+form.dbm.value=dbm.toFixed(2);
+form.dbv.value=(20*Math.log(vrms)/Math.log(10)).toFixed(2);
+form.dbu.value=(20*Math.log(vrms/Math.pow(0.6,0.5))/Math.log(10)).toFixed(2);
+return true
+}
+
+function rst(form){
+form.vpk.value="";
+form.vpp.value="";
+form.vrms.value="";
+form.pwr.value="";
+form.dbm.value="";
+form.dbv.value="";
+form.dbu.value="";
+}    
+</script>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Convert Vpk-Vpp-Vrms-dBV-dBu-mW-dBm</h1>
+<p>This is a conversion utility for some common units used for expression of 
+sinusoidal signal voltage.</p>
+
+
+<form name="frmCalc">
+<table>
+<tbody>
+	<tr><td colspan="2" class="auto-style3"><strong>Calculator</strong></td></tr>
+	<tr><td style="width: 161px" class="auto-style2">Load resistance (&#937;)</td><td>
+		<input name="rl" size="10"  onfocus="rst(this.form)" class="if" type="text" value="50"></td></tr>
+	<tr><td colspan="2" class="auto-style3"><strong>Convert</strong></td></tr>
+<tr><td style="width: 161px" class="auto-style2">V<sub>pk</sub> (V)</td><td><input name="vpk" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,0)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+</tr>
+	<tr>
+		<td style="width: 161px" class="auto-style2">V<sub>pp</sub> (V)</td><td>
+		<input name="vpp" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,6)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+	</tr>
+	<tr><td class="auto-style2" style="width: 161px">V<sub>RMS</sub> (V)</td><td class="trc"><input name="vrms" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,1)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+</tr>
+	<tr>
+		<td class="auto-style2" style="width: 161px">dBV</td><td class="trc"><input name="dbv" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,4)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+	</tr>
+	<tr>
+		<td class="auto-style2" style="width: 161px">dBu</td><td class="trc"><input name="dbu" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,5)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+	</tr>
+	<tr><td class="auto-style2" style="width: 161px">mW</td><td class="trc"><input name="pwr" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,2)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+</tr><tr><td class="auto-style2" style="width: 161px">dBm</td><td class="trc"><input name="dbm" size="10" onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)qcalc(this.form,3)}" onfocus="rst(this.form)" class="if" type="text">&nbsp;</td>
+
+</tr>
+</tbody>
+</table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values. Specify a 
+load resistance, and enter a value in any one of the 'convert' cells and press 
+Enter. Input values can be in exponential notation (eg 1e-6 for 1 micro Volt).</p>
+<p>The load resistance is used for power calculations (mW, dBm).</p>
+<p>Remember that the terminal voltage of an idealised source with a matched load 
+is half that, or 6dB lower than with no load.</p>
+
+<h1>FAQ</h1>
+<h2>Why doesn't the calculator do dBfs?</h2>
+<p>dBfs means dB wrt full scale and is used usually to 
+express a signal level in a digital system or record referenced to the maximum 
+possible digitised amplitude. It is not an absolute measure than can be 
+converted universally to voltage, but can be converted to voltage knowing the 
+voltage equivalent of 'full scale'.</p>
+<h2>Is dBu the same as dB wrt 1 micro Volt (dB&micro;V)?</h2>
+<p>In expressing sensitivity of radio receivers, signal 
+levels are often expressed in dB relative to 1 micro Volt (&micro;V). There is a 
+common practice to write this as dBuV rather than dB&micro;V due to shortcomings of 
+the character set in some contexts. dB&micro;V may be qualified as 'emf' meaning it is 
+the unloaded voltage of the source, otherwise it should be taken as the terminal 
+voltage of a source terminated in a matched load.</p>
+<p>dBu is often used to express signal levels in audio 
+systems, and it means the signal level in dB relative to the voltage in 600&#937; for 
+1mW (0.7746Vrms). dBu were often read directly from older multimeters with a dB 
+scale, calibrated to read 0dB at 0.7746Vrms. Note that:</p>
+<ul>
+	<li>dBu does not specify a power, but a voltage 
+	measured with a high impedance meter relative to the voltage in 600&#937; for 
+	1mW; and</li>
+	<li>it usually assumes that the source is unloaded.</li>
+</ul>
+<p>dBu and dB&micro;V are not the same thing, 0dBu is equivalent 
+to 117.78dB&micro;V emf.</p>
+<h2>How can I convert -12dB&micro;V to mW?</h2>
+<p>Convert -12dB&micro;V to dBV by subtracting 120 for -132dB&micro;V 
+and using the calculator to obtain -118.99dBm.</p>
+<p>To convert dBV to dB&micro;V, add 120, so -105dBm is -118.01dBV 
+using the calculator or add 120, 1.99dB&micro;V.</p>
+&nbsp;<h1>Links</h1>
+<p>&nbsp;</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>11/06/2011</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<script language="Javascript">
+<!--
+  document.writeln("<p>"+id);
+//--></script>
+
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

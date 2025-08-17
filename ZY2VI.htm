@@ -1,0 +1,323 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate Vmax, Vmin, Imax, Imin for lossless line from Z (or Y) and Zo</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  .auto-style7 {
+	margin-bottom: 0px;
+}
+  .auto-style8 {
+	  text-align: left;
+  }
+  .auto-style9 {
+	  text-align: right;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+pi=4*Math.atan(1);
+ro=1.0*frmCalc.ro.value;
+zo=new Complex(ro,0);
+
+if(frmCalc.LoadType.selectedIndex==2){
+//  frmCalc.rl.value=frmCalc.rl.value*ro;
+  rl=frmCalc.rl.value*ro;
+  frmCalc.xl.value="";
+//  frmCalc.LoadType.selectedIndex=0;
+  }
+else{
+  if(/^\s*(.*?)\s*$/.test(frmCalc.rl.value)){
+    frmCalc.rl.value=frmCalc.rl.value.replace(/^\s*(.*?)\s*$/,"$1")
+    }
+
+  if(/[+-]j/.test(frmCalc.rl.value)){
+    frmCalc.xl.value=frmCalc.rl.value.replace(/.*?([+-]j.*)/,"$1")
+    frmCalc.rl.value=frmCalc.rl.value.replace(/(.*?)[+-]j.*/,"$1")
+    }
+  if(/\S+(?:\s+|,)\S+/.test(frmCalc.rl.value)){
+    frmCalc.xl.value=frmCalc.rl.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+    frmCalc.rl.value=frmCalc.rl.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+    }
+  frmCalc.xl.value=frmCalc.xl.value.replace(/(?:\+j)|(\-)j/,"$1")
+  }
+rl=1.0*frmCalc.rl.value;
+xl=1.0*frmCalc.xl.value;
+zl=new Complex(rl,xl);
+if(frmCalc.LoadType.selectedIndex==1){zl=Complex.divide(Complex.one,zl)};
+frmCalc.rlo.value=zl.r.toPrecision(3);
+frmCalc.xlo.value=zl.x.toPrecision(3);
+
+power=1.0*frmCalc.power.value;
+
+yl=Complex.divide(Complex.one,zl);
+frmCalc.glo.value=yl.r.toPrecision(3);
+frmCalc.blo.value=yl.x.toPrecision(3);
+
+
+s11=Complex.divide(Complex.subtract(zl,zo),Complex.add(zl,zo));
+rho=s11.abs();
+vswr=(1+rho)/(1-rho);
+
+rloss=-20*Math.log(rho)/Math.log(10);
+frmCalc.iload.value=Math.pow(power/zl.r,0.5).toPrecision(3);
+frmCalc.vload.value=Math.pow(2*power/yl.r,0.5).toPrecision(3);
+if(ro>0){
+  frmCalc.vswr.value=vswr.toFixed(2);
+  frmCalc.rloss.value=rloss.toFixed(2);
+  frmCalc.imax.value=Math.pow(power/(ro/vswr),0.5).toPrecision(3);
+  frmCalc.imin.value=Math.pow(power/(ro*vswr),0.5).toPrecision(3);
+  frmCalc.vmin.value=Math.pow(2*power*(ro/vswr),0.5).toPrecision(3);
+  frmCalc.vmax.value=Math.pow(2*power*(ro*vswr),0.5).toPrecision(3);
+}
+}
+
+
+function rst(){
+frmCalc.iload.value="";
+frmCalc.vload.value="";
+frmCalc.vswr.value="";
+frmCalc.rloss.value="";
+frmCalc.imax.value="";
+frmCalc.imin.value="";
+frmCalc.vmax.value="";
+frmCalc.vmin.value="";
+}    
+
+function load_ex1(form){
+frmCalc.title.value="G5RV 3.6MHz";
+frmCalc.rl.value="10";
+frmCalc.xl.value="-340";
+frmCalc.ro.value="400";
+frmCalc.power.value="100";
+frmCalc.LoadType.selectedIndex=0;
+  return calc_u(form);
+  }
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate Vmax, Vmin, Imax, Imin for lossless line from Z (or Y or 
+VSWR) and Zo</h1>
+<p>This calculator allows calculation of VSWR, Vmax, Vmin, Imax, Imin from Z (or Y) and Zo.</p>
+<p>The values calculated for lossless lines will be different with 
+lossy lines.</p>
+<p>The results are valid only for linear circuits.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+        <tr>
+        <td colspan="4" style="height: 27px">
+		<input name="title" size="70" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="4"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td style="width: 149px">&nbsp;</td>
+        <td style="width: 47px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		Real</td>
+        <td style="width: 108px" class="auto-style6">
+		Imaginary</td>
+      </tr>
+        <tr>
+        <td style="width: 149px"><font face="Arial">
+        <select size="1" name="LoadType" tabindex="2">
+        <option selected="">Z</option>
+        <option>Y</option>
+        <option>VSWR</option>
+        </select></font></td>
+        <td style="width: 47px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="rl" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        <td style="width: 108px" class="auto-style6">
+		<input name="xl" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="4" type="text" style="height: 22px"></td>
+        </tr>
+      <tr>
+        <td style="width: 149px">Zo:</td>
+        <td style="width: 47px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="ro" value="50" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+        <td style="width: 108px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Power:</td>
+        <td style="width: 47px">
+		<input name="power" value="1000" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="7" type="text"></td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+        <td style="width: 108px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2" class="auto-style8">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="8" >&nbsp; </td>
+        <td colspan="2" class="auto-style9">
+		<font face="Arial, Helvetica"><input
+ value="Example 1" name="B3" onclick="return load_ex1(this.form)"
+ type="button"></font></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+        <td>&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 149px">Zload</td>
+        <td style="width: 47px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="rlo" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6">
+		<input name="xlo" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 149px; height: 26px;">Yload</td>
+        <td style="width: 47px; height: 26px;"></td>
+        <td style="width: 80px; height: 26px;" class="auto-style6">
+		<input name="glo" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="height: 26px">
+		<input name="blo" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+      <tr>
+        <td style="width: 149px">VSWR</td>
+        <td style="width: 47px">
+		<input name="vswr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+        <td>
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px; height: 26px;">Return Loss (dB)</td>
+        <td style="width: 47px; height: 26px;">
+		<input name="rloss" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px" class="auto-style7"></td>
+        <td style="width: 80px; height: 26px;" class="auto-style6">
+		  </td>
+        <td style="height: 26px">
+		  </td>
+      </tr>
+    	<tr>
+        <td style="width: 149px">&nbsp;</td>
+        <td style="width: 47px" class="auto-style6">
+		Z or Y</td>
+        <td style="width: 80px" class="auto-style6">
+		Min</td>
+        <td class="auto-style6">
+		Max</td>
+        </tr>
+    	<tr>
+        <td style="width: 149px">Current (Amps)</td>
+        <td style="width: 47px">
+		<input name="iload" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="imin" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6">
+		<input name="imax" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    	<tr>
+        <td style="width: 149px">Voltage (Vpk)</td>
+        <td style="width: 47px">
+		<input name="vload" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="vmin" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6">
+		<input name="vmax" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>Leave Zo blank if transmission line calcs are not required.</p>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>03/05/2014</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

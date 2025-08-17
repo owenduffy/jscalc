@@ -1,0 +1,199 @@
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta name="generator" content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org" />
+<meta http-equiv="Content-Type" content="text/html; charset=us-ascii" />
+<title>Antenna Factor of short tuned vertical with concentrated loading</title>
+<link rel="stylesheet" type="text/css" hrefcss/default.css" />
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+
+  /*
+  Copyright: 2005 Owen Duffy. All rights reserved.
+  */
+  var outwin;
+  var log10=Math.log(10)
+
+  id='slvaf.htm';
+  function init(){
+  return true;
+  }
+
+  function pi(){
+  return 4*Math.atan2(1,1)
+  }
+
+  function convantgain(gain,freq){
+  //  var log10=Math.log(10)
+  return -gain-20*Math.log(Math.pow(50*Math.pow(300/freq,2)/4/pi()/120/pi(),0.5))/log10
+  }
+
+  function calc(form){
+  //var fs2
+  //var fs1
+
+  var h1=Number(form.h1.value)
+  var h2=Number(form.h2.value)
+  var f=Number(form.frequency.value)
+  var tl=Number(form.tl.value)
+
+  oh=(h1+h2)/300*f
+
+  errmsg=""
+  if(h1<0){errmsg+="<p><b>Error:<\/b> Height base to coil value must be greater than or equal to zero.\n"}
+  if(h2<=0){errmsg+="<p><b>Error:<\/b> Height coil to tip must be greater than zero.\n"}
+  if((h2/300*f)>0.1){errmsg+="<p><b>Error:<\/b> Height coil to tip must be less than 0.1 &lambda;.\n"}
+  //if(tl<0){errmsg+="<p><b>Error:<\/b> Termination loss must be greater than zero.\n"}
+  if(oh>0.25){errmsg+="<p><b>Error:<\/b> overall height ("+oh.toPrecision(3)+") greater than 0.25 &lambda;.\n"}
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","slvafout","resizable=yes,scrollbars=yes,width=600,height=550,menubar=yes");
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Antenna Factor of short tuned vertical with concentrated loading - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Antenna Factor of short tuned vertical with concentrated loading - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+  now=new Date()
+  outwin.document.writeln("<CENTER><p>"+now.toLocaleString()+"<\/p><\/CENTER>");
+  outwin.document.writeln("<table align=\"center\" border=\"1\" width=\"550\">");
+
+  if(errmsg!=""){
+  outwin.document.writeln("<tr><td><font color=\"#FF0000\">"+errmsg+"<\/font><\/td><\/tr>");
+  }
+  else{
+  eh=h1+h2/2
+  h1e=h1/300*f*2*pi() //electrical length in radians
+  h2e=h2/300*f*2*pi() //electrical length in radians
+
+  iav=Math.sin(h1e) //area under curve below coil
+  iav+=(Math.cos(h1e)/2*h2e) //add in area under curve above coil
+  iav/=(h1e+h2e) //get average current
+  eh=iav*(h1+h2) //get effective height
+  af=-20*Math.log(eh)/log10+tl //calculate antenna factor
+
+  outwin.document.writeln("<tr><td>Height base to coil centre<\/td><td>"+h1.toPrecision(3)+" m<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Height coil centre to top<\/td><td>"+h2.toPrecision(3)+" m<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Overall height<\/td><td>"+oh.toPrecision(3)+" &lambda;<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Frequency<\/td><td>"+f.toPrecision(3)+" MHz<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Termination loss<\/td><td>"+tl.toPrecision(3)+" dB<\/td><\/tr>");
+  outwin.document.writeln("<tr><td>Antenna Factor<\/td><td>"+af.toPrecision(3)+" dB/m<\/td><\/tr>");
+  }
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<\/form><p><p>"+id+"<p>");
+  outwin.document.writeln("<p>VK1OD.net &copy; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+  }
+
+  //-->
+//]]>
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body onload="return init();">
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table dir="ltr" border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr><!--fptable-->
+<td valign="top">
+<h1>Antenna Factor of short tuned vertical with concentrated loading</h1>
+<p>This is a simple calculator to estimate the Antenna Factor of a short (&lt; 0.25&lambda;) vertical tuned with a
+concentrated inductor placed along its length, and installed over ground.</p>
+<p><b>Antenna Factor</b> is the ratio of the incident electromagnetic electric field strength to the voltage at the
+receiver input terminals.</p>
+<form method="post" name="f1" id="f1">
+<p>Title: <input type="text" name="title" size="71" tabindex="1" /></p>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5" width="566">
+<tr>
+<td width="434">Height from base to centre of short loading coil (m)</td>
+<td width="106"><input type="text" name="h1" size="10" value="1.6" /></td>
+</tr>
+<tr>
+<td width="434">Height from centre of short loading coil to tip (m)</td>
+<td width="106"><input type="text" name="h2" size="10" value="1.4" /></td>
+</tr>
+<tr>
+<td width="434">Frequency (MHz)</td>
+<td width="106"><input type="text" name="frequency" size="10" value="7" /></td>
+</tr>
+<tr>
+<td width="434">Termination loss (dB)</td>
+<td width="106"><input type="text" name="tl" size="10" value="6" /></td>
+</tr>
+</table>
+</div>
+<p><input type="button" value="Calculate" name="Calc" onclick="return calc(this.form)" /><input type="reset" value=
+"Reset" name="B2" /></p>
+</form>
+<p><b>Example 1</b>: A centre loaded whip for 7MHz has a loading coil 1.6m above the base, and a whip section of 1.4m
+above the loading coil. Termination loss is 6dB. The estimated Antenna Factor is&nbsp;-1.11dB.</p>
+<h3>Assumptions</h3>
+<p>The calculator assumes:</p>
+<ol>
+<li>the loading coil is of zero length;</li>
+<li>the current distribution below the loading coil is cosine in&nbsp; form;</li>
+<li>the current tapers linearly from the loading coil to zero at the tip;</li>
+<li>no matching networks or transformers are used;</li>
+<li>the vertical is mounted at ground level; and</li>
+<li>no ground reflection effect.</li>
+</ol>
+<p>The Termination loss reflects the loading effect of the receiver on the open circuit voltage induced in the antenna.
+Typical values will be close to 6dB, since the source impedance of most practical verticals of this type will be close
+to 50&Omega; (radiation resistance, conductor and inductor loss resistances, and earth resistance). A more accurate
+estimate for a <b>resonant</b> antenna (where load resistance is less than 50 ohms) could be made as <b>Termination
+loss = 20*log(1+1/VSWR)</b> where VSWR is the measured antenna VSWR.</p>
+<p>Verticals loaded with a capacity hat will violate assumption 3 to some extent, and this model would underestimate
+the Antenna Factor by an amount depending on the contribution of the capacity hat.</p>
+<p>A continuously or helically loaded vertical is complex to describe and model. Helices will not comply with
+assumptions 1, 2, and 3. A common design objective of a helically loaded vertical is higher radiation resistance
+achieved by a higher current moment, which would have the effect of increasing the Antenna Factor compared a centre
+loaded vertical of the same height. Common short resonant helices will have an Antenna Factor somewhat similar to that
+of a centre loaded vertical of the same overall length, possibly a little higher, dependent on the actual
+implementation.</p>
+<p>Vehicle mounted antennas will violate assumption 5 to some extent, especially where the mounting is asymmetric such
+as low bumper mounted antennas near to bodywork. Results may be a good guide for verticals mounted symmetrically in the
+clear on a vehicle roof.</p>
+<p>There is a relationship between antenna gain and antenna factor for a lossless impedance matched antenna. That
+relationship does not apply to a lossy short tuned vertical with concentrated loading, so this calculator should not be
+used to infer gain of an antenna.</p>
+<h3>Downloading</h3>
+<p>If you're clever, you will have worked out you can download this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of any updates.</p>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p>"+id);
+        //-->
+//]]>
+</script>
+<p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<!--fptable--></td>
+</tr>
+<!--fptable--></table>
+<!--fptable-->
+<table border="0" cellpadding="0" cellspacing="0" width="100%">
+<tr>
+<td>
+<p>&nbsp;</p>
+</td>
+</tr>
+<!--fptable--></table>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>T Match efficiency estimator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <script language="JavaScript" type="text/javascript">
+//<![CDATA[
+<!--
+  id='tmee.htm';
+
+    
+  function calc_u() {
+  var xc;
+  var xl;
+  var vlvi;
+  var result;
+
+  //frmCalc.u.value ="calculating...";
+  pi=4*Math.atan(1);
+  xc=1/(2*pi*frmCalc.fr.value*frmCalc.c1.value/1e6);
+  xl=2*pi*frmCalc.fr.value*frmCalc.l1.value;
+  vlvi=Math.sqrt(Math.pow(50,2)+Math.pow(xc,2))/50;
+  result=(1-Math.pow(vlvi,2)/xl/frmCalc.ql.value*50)*100;
+  frmCalc.u0.value=result.toPrecision(4);
+  frmCalc.u1.value=(10*Math.log(result/100)/Math.log(10)).toPrecision(3);
+  if(result<0){
+    frmCalc.u0.value="invalid";
+    frmCalc.u1.value="invalid";
+  };
+  }
+    
+  function rst(){
+  frmCalc.u0.value="";    
+  frmCalc.u1.value="";    
+  }    
+  // -->
+//]]>
+  </script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1 align="left">T Match efficiency estimator</h1>
+<p align="left">This calculator estimates the efficiency of a T
+match tuner using a simple loss model.</p>
+<p align="left">The simple loss model is to consider the
+capacitors to be lossless, and the only loss therefore to be
+in the inductor. This is not a bad approximation as the loss in
+practical ATUs with air spaced capacitors is almost
+entirely in the inductor. The model assumes Q of the inductor is
+constant for all values of inductance. In practical
+variable inductors, Q does vary with inductance, but over the narrow
+range of inductance used on one band, the
+assumption is reasonable.</p>
+<form name="frmCalc" id="frmCalc">
+  <div align="center">
+  <center>
+  <table border="2" cellpadding="0" cellspacing="5">
+    <tbody>
+      <tr>
+        <td>F (MHz)</td>
+        <td><input name="fr" value="3.6" size="10" maxlength="12"
+ tabindex="1" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_u(this.form)}" type="text"></td>
+      </tr>
+      <tr>
+        <td>C1 (pF)</td>
+        <td><input name="c1" value="220" size="10" maxlength="12"
+ tabindex="2" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_u(this.form)}" type="text"></td>
+      </tr>
+      <tr>
+        <td>L (&#181;H)</td>
+        <td><input name="l1" value="10" size="10" maxlength="12"
+ tabindex="3" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_u(this.form)}" type="text"></td>
+      </tr>
+      <tr>
+        <td>Qli</td>
+        <td><input name="ql" value="100" size="10" maxlength="12"
+ tabindex="4" onfocus="rst(this.form)"
+ onkeyup="{if(event.keyCode==0x0d||event.keyCode==0x20)calc_u(this.form)}" type="text"></td>
+      </tr>
+        <tr>
+        <td colspan="2"><input value="Calculate" onclick="calc_u();"
+ type="button"></td>
+        </tr>
+        <tr>
+        <td>Efficiency (%)</td>
+        <td>
+		<input name="u0" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+        </tr>
+      <tr>
+        <td>Efficiency (dB)</td>
+        <td>
+		<input name="u1" value="" size="10" maxlength="80"
+ readonly="readonly" type="text"></td>
+      </tr>
+    </tbody>
+  </table>
+  </center>
+  </div>
+</form>
+<p>L and C can be measured and tabulated for future reference.</p>
+<p>If a good estimate can be made of the value of C1, L can be
+estimated from the settings to tune a known load (eg a
+dummy load) and Qli can be estimated from efficiency measured on a
+known load.</p>
+<h1>Example</h1>
+<h2>80m</h2>
+<p>The following is an example of use with my MFJ-949E ATU.</p>
+<div align="center">
+<center>
+<table border="2" cellpadding="2">
+  <caption>Table 1: MFJ-949E inductor</caption> <tbody>
+    <tr>
+      <td align="center">Inductor</td>
+      <td align="center">Inductance (&#181;H)</td>
+    </tr>
+    <tr>
+      <td align="center">A</td>
+      <td align="center">26</td>
+    </tr>
+    <tr>
+      <td align="center">B</td>
+      <td align="center">17</td>
+    </tr>
+    <tr>
+      <td align="center">C</td>
+      <td align="center">14</td>
+    </tr>
+    <tr>
+      <td align="center">D</td>
+      <td align="center">11</td>
+    </tr>
+    <tr>
+      <td align="center">E</td>
+      <td align="center">8.3</td>
+    </tr>
+    <tr>
+      <td align="center">F</td>
+      <td align="center">6.0</td>
+    </tr>
+    <tr>
+      <td align="center">G</td>
+      <td align="center">3.9</td>
+    </tr>
+    <tr>
+      <td align="center">H</td>
+      <td align="center">3.0</td>
+    </tr>
+    <tr>
+      <td align="center">I</td>
+      <td align="center">2.1</td>
+    </tr>
+    <tr>
+      <td align="center">J</td>
+      <td align="center">1.4</td>
+    </tr>
+    <tr>
+      <td align="center">K</td>
+      <td align="center">0.86</td>
+    </tr>
+    <tr>
+      <td align="center">L</td>
+      <td align="center">0.47</td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>Table 1 gives measured values of the switched inductor in an
+MFJ-949E ATU. Measurement of the input variable
+capacitor at 10 points reveals that it is reasonably approximated by
+228-20*setting(pF).</p>
+<p>The measured efficiency of the tuner on a 50&#937; dummy load on
+80m tuned using 8.3&#181;H and 148pF is at 94%.
+By trial in the calculator, Qli=170. Qli can now be used for other
+loads on the 80m band.</p>
+<p>If I then tune an antenna at 3.6MHz and use using 14&#181;H and
+55pF, taking Qli as 170, I can calculate T match
+efficiency at 76%. (Balun losses are not included.)</p>
+<h2>160m</h2>
+<p>A similar efficiency test on a known load at 1.8MHz indicates
+ATU Qli=140.</p>
+<p>If I take a certain inverted-L that is too short to tune with
+the ATU, but wind a 40&#181;H loading coil to
+approximately resonate the feed point impedance, I find that I can tune
+it using 26&#181;H and 124pF, taking Qli as
+140, I can calculate T match efficiency at 75%. I estimate the
+Inverted-L is about 40% efficient at the loaded
+feedpoint, so combined with the ATU, efficiency is about 30%.</p>
+<p>This might seem poor, but possibly acceptable. Since I wanted
+to use it after a 150W AM transmitter (for 112W out),
+it is unacceptable as the inductor would be likely to be damaged by the
+38W of heat dissipation implied.</p>
+<h1>Summary</h1>
+<p>Knowing the input capacitor, inductor inductance and Q, a
+fairly good estimate of T match efficiency can be
+calculated. Accuracy depends on the accuracy of estimates of the
+parameters, and will be of greatest value on the lower
+HF bands were parameter estimates are better and T match efficiency is
+typically poorest.</p>
+<p>&nbsp;</p>
+<p>If you're clever, you will have worked out you can download
+this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p>"+id);
+        //-->
+//]]>
+      </script>
+<p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <link rel="stylesheet" href=".css/default.css" type="text/css">
+  <title>Characteristic impedance of transmission line of two square
+conductors in air</title>
+  <script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+  //
+  //Copyright: 2009 Owen Duffy. All rights reserved.
+  //
+  function rst(form){
+  form.z.value='';
+  form.x.value='';
+  return true
+  }
+  function calc(form,n){
+  A=0.539774145266;
+  B=0.404050444546;
+  C=0.009504588299;
+  switch(n){
+  case 1:
+  form.x.value='';
+  if(form.z.value!='' && form.z.value>=30 && form.z.value<=306){form.x.value=(A+B*Math.exp(C*form.z.value)).toPrecision(4);}
+  else{form.x.value='Zo out of range'};
+  break;
+  case 2:
+  form.z.value='';
+  if(form.x.value!='' && form.x.value>0){
+    form.z.value=((Math.log((form.x.value-A)/B))/C).toPrecision(4);
+    if(form.z.value<30 || form.z.value>306){form.z.value='';form.z.value='D/d out of range'}
+  };
+  break;
+  }
+  return true
+  }
+  //-->
+//]]>
+  </script>
+  <base target="_blank">
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Characteristic impedance of transmission line of two square
+conductors in air</h1>
+<p><a href="http://atlc.sourceforge.net/">ATLC</a> (Arbitrary
+Transmission Line Calculator) based on finite difference
+is used to find the characteristic impedance of a pair of parallel
+square conductors in air.</p>
+<div align="center">
+<center>
+<table border="0" cellpadding="2">
+  <caption>Fig 1</caption> <tbody>
+    <tr>
+      <td><img src="tstl01.png" border="0" height="640" width="640"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>ATLC cannot calculate Zo for conductors in an unbounded space, so
+the conductors must be contained within a grounded
+bounding surface. In this case a rectangular form is used. Fig 1 shows
+a structure that ATLC can model, it is two
+conductors contained within a grounded bounding box. To obtain results
+that approach a pair of conductors in free
+space, the bounding box needs to be large wrt the conductor size and
+spacing. The bounding box is a square of 1000mm
+sides and the conductors are square of 20mm sides. Increasing the size
+of the bounding box increases Zo by less than 1%
+for the dimensions modelled.</p>
+<div align="center">
+<center>
+<table border="0" cellpadding="2">
+  <caption>Fig 2</caption> <tbody>
+    <tr>
+      <td><img src="tstl02.png" border="0" height="640" width="321"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>For computing efficiency, the symmetry about the neutral plane (the
+vertical axis of symmetry in Fig&nbsp;1) has
+been exploited to halve the problem, and a single square conductor is
+modelled within the rectangular bounding box to
+give half the differential Zo of a pair of such conductors with twice
+the spacing. Fig&nbsp;2 shows an example of the
+reduced model that was computed.</p>
+<div align="center">
+<center>
+<table border="0" cellpadding="2">
+  <caption>Fig 3</caption> <tbody>
+    <tr>
+      <td><img src="tstl03.png" border="0" height="600" width="800"></td>
+    </tr>
+  </tbody>
+</table>
+</center>
+</div>
+<p>The key outcome of the modelling is a relationship between Zo and
+the ratio of D/d, the ratio of centre to centre
+spacing to side length. Fig 3 shows the model points and a fitted
+curve. The curve fit is an exponential form,
+D/d=A+B*e^(C*Zo) where:</p>
+<ul>
+  <li>A=0.539774145266</li>
+  <li>B=0.404050444546</li>
+  <li>C=0.009504588299</li>
+</ul>
+<p>so, D/d=0.539774145266+0.404050444546*e^(0.009504588299*Zo).</p>
+<p>Alternatively, by rearranging the expression, Zo=ln((D/d-A)/B)/C (or
+Zo=105.2*ln(2.475*D/d-1.3359))).</p>
+<p>For D/d&gt;=1.2, the error between the exponential model and the
+ATLC simulation is less than 1% of D/d.
+Extrapolation beyond the range modelled may yield inaccurate results.
+The ATLC simulation probably does not account for
+proximity effect (since the model does not include conductivity of the
+conductors), so Zo figures below about
+100&#937; are likely to be underestimates, more so with lower Zo.</p>
+<p>ATLC uses a lossless model, so Zo will always be real.&nbsp;</p>
+<h1>Applications</h1>
+<p>Transmission line sections can be used as part of an impedance
+matching arrangement such as quarter wave length
+lines, stubs etc.</p>
+<p>Another application is the transmission line used to feed a log
+periodic array, where a pair of square tubes are
+used for the boom / transmission line, and element halves are mounted
+each side of the transmission line.</p>
+<h1>Calculator</h1>
+<form name="form1" id="form1">
+  <p>Complete one field below and hit ENTER or SPACE to calculate the other
+value.</p>
+  <p>&nbsp;&nbsp; Zo: <input name="z" size="20"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc(this.form,1)}"
+ onfocus="rst(this.form)" type="text"> (characteristic impedance)</p>
+  <p>D/d: <input name="x" size="20"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc(this.form,2)}"
+ onfocus="rst(this.form)" type="text"> (ratio of centre to centre
+spacing to side length)</p>
+</form>
+<h1>Links</h1>
+<ul>
+  <li><a href="http://atlc.sourceforge.net/">ATLC</a></li>
+  <li><a href="http://atlc.sourceforge.net/qex-december-1996/atlc.pdf">ATLC
+QEX December 1996 article</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>22/07/09</td>
+      <td>Initial</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>If you're clever, you will have worked out you can download this
+page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+<p>
+<script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+  id='$Id: tstl.htm 720 2012-06-08 07:10:49Z owen $';
+  document.writeln("<p>"+id);
+  //-->
+//]]>
+</script><!--#include virtual="/phpinc/footer.htm" -->
+</p>
+</body>
+</html>

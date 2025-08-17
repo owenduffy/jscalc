@@ -1,0 +1,265 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate impedance using S11 reflection, S21 series &amp; S21 shunt</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript"></script>
+<script language="JavaScript" src="parsecomplex.js?v=".filemtime("parsecomplex.js") type="text/javascript"></script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+
+function calc_u(){
+pi=4*Math.atan(1);
+
+parsecomplex(frmCalc.sr,frmCalc.si)
+sr=1.0*frmCalc.sr.value;
+frmCalc.si.value=frmCalc.si.value.replace(/(?:\+j)|(\-)j/,"$1")
+si=1.0*frmCalc.si.value
+s=new Complex(sr,si);
+z25=new Complex(25,0);
+z50=new Complex(50,0);
+z100=new Complex(100,0);
+
+if(frmCalc.dtype.selectedIndex==0){
+  zx=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,s),Complex.subtract(Complex.one,s)));
+  }
+if(frmCalc.dtype.selectedIndex==1){
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,s),Complex.subtract(Complex.one,s)));
+  }
+if(frmCalc.dtype.selectedIndex==2){
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,s),Complex.subtract(Complex.one,s)));
+  }
+if(frmCalc.dtype.selectedIndex==3){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,s),Complex.subtract(Complex.one,s)));
+  }
+if(frmCalc.dtype.selectedIndex==4){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,s),Complex.subtract(Complex.one,s)));
+  }
+if(frmCalc.dtype.selectedIndex==5){
+  zx=Complex.subtract(Complex.divide(z100,s),z100);
+}
+if(frmCalc.dtype.selectedIndex==6){
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.subtract(Complex.divide(z100,s),z100);
+}
+if(frmCalc.dtype.selectedIndex==7){
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.subtract(Complex.divide(z100,s),z100);
+}
+if(frmCalc.dtype.selectedIndex==8){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.subtract(Complex.divide(z100,s),z100);
+}
+if(frmCalc.dtype.selectedIndex==9){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.subtract(Complex.divide(z100,s),z100);
+}
+if(frmCalc.dtype.selectedIndex==10){
+  zx=Complex.divide(Complex.multiply(z25,s),Complex.subtract(Complex.one,s));
+  }
+if(frmCalc.dtype.selectedIndex==11){
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.divide(Complex.multiply(z25,s),Complex.subtract(Complex.one,s));
+  }
+if(frmCalc.dtype.selectedIndex==12){
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.divide(Complex.multiply(z25,s),Complex.subtract(Complex.one,s));
+  }
+if(frmCalc.dtype.selectedIndex==13){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si/180*pi),sr*Math.sin(si/180*pi));
+  zx=Complex.divide(Complex.multiply(z25,s),Complex.subtract(Complex.one,s));
+  }
+if(frmCalc.dtype.selectedIndex==14){
+  if(sr>0)sr=NaN;
+  sr=Math.pow(10,sr/20);
+  s=new Complex(sr*Math.cos(si),sr*Math.sin(si));
+  zx=Complex.divide(Complex.multiply(z25,s),Complex.subtract(Complex.one,s));
+  }
+
+frmCalc.zr.value=zx.r.toPrecision(4);
+frmCalc.zi.value=zx.x.toPrecision(4);
+inv=Complex.divide(Complex.one,zx);
+frmCalc.yr.value=inv.r.toPrecision(4);
+frmCalc.yi.value=inv.x.toPrecision(4);
+}
+
+function rst(){
+frmCalc.zr.value="";
+frmCalc.zi.value="";
+frmCalc.yr.value="";
+frmCalc.yi.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate impedance using S11 reflection, S21 series &amp; S21 
+shunt</h1>
+<p>This calculator allows calculation of impedance from S11 using 
+S11 reflection; S21 series; and S21 shunt (all S parameters wrt 50&#937;). Note:</p>
+<ul>
+	<li>impedance is a complex quantity, it has real and imaginary parts or 
+	magnitude and phase, likewise for admittance.</li>
+</ul>
+<p>The results are valid only for linear circuits.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 253px">&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		Real /magnitude</td>
+        <td style="width: 130px" class="auto-style6">
+		Imaginary / angle</td>
+      </tr>
+        <tr>
+        <td style="width: 253px"><font face="Arial">
+        <select size="1" name="dtype" tabindex="2" style="width: 200" onfocus="rst(this.form)">
+        <option selected=""> S11 Real,Imaginary</option>
+        <option> S11 &#961;,&#952;(&deg;)</option>
+        <option> S11 &#961;,&#952;(&#7580;)</option>
+        <option> S11 &#961;(dB),&#952;(&deg;)</option>
+        <option> S11 &#961;(dB),&#952;(&#7580;)</option>
+        <option> S21 series Real,Imaginary</option>
+        <option> S21 series &#961;,&#952;(&deg;)</option>
+        <option> S21 series &#961;,&#952;(&#7580;)</option>
+        <option> S21 series &#961;(dB),&#952;(&deg;)</option>
+        <option> S21 series &#961;(dB),&#952;(&#7580;)</option>
+        <option> S21 shunt Real,Imaginary</option>
+        <option> S21 shunt &#961;,&#952;(&deg;)</option>
+        <option> S21 shunt &#961;,&#952;(&#7580;)</option>
+        <option> S21 shunt &#961;(dB),&#952;(&deg;)</option>
+        <option> S21 shunt &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="sr" size="50" maxlength="60" onfocus="rst(this.form)" tabindex="3" type="text" value="0"></td>
+        <td style="width: 130px" class="auto-style6">
+		<input name="si" value="0" size="25" maxlength="30" onfocus="rst(this.form)" tabindex="4" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="5" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 253px">Zx (&#937;)</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="zr" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="zi" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 253px">Yx (S)</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="yr" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style6" style="width: 130px">
+		<input name="yi" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<p>It is worth noting that accurate S21 measurements depend on 12 term 
+correction of the VNA, a point overlooked by many proponents of the series and 
+shunt measurement techniques.</p>
+<h1>Links / references</h1>
+<ul>
+	<li>Agilent. Feb 2009. Impedance Measurement 5989-9887EN.</li>
+	<li>Agilent. Jul 2001. Advanced impedance measurement capability of the RF 
+	I-V method compared to the network analysis method 5988-0728EN.</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>27/10/2019</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

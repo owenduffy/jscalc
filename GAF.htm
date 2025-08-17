@@ -1,0 +1,136 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <link rel="stylesheet" href="css/default.css" type="text/css">
+  <title>Convert Antenna Factor and Gain</title>
+  <script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+  //
+  //Copyright: 2009 Owen Duffy. All rights reserved.
+  //
+  function rst(form){
+  form.ga.value='';
+  form.af.value='';
+  return true
+  }
+  function calc(form,n){
+  c0=299792458;
+  pi=4*Math.atan(1);
+  u0=4e-7*pi;
+  z0=u0*c0;
+switch(n){
+  case 1:
+  form.af.value='';
+  fr=form.fr.value;
+  ga=form.ga.value;
+  re=form.re.value;
+  if(form.af.value=='' && form.fr.value>0){
+    wa=299.792458/fr;
+    form.af.value=(10*Math.log(4*120*Math.pow(pi,2)/Math.pow(wa,2)/re)/Math.log(10)-ga).toPrecision(3);
+    }
+  else{form.af.value='out of range'};
+  break;
+  case 2:
+  form.ga.value='';
+  fr=form.fr.value;
+  af=form.af.value;
+  re=form.re.value;
+  if(form.ga.value=='' && form.fr.value>0){
+    wa=299.792458/fr;
+    form.ga.value=(10*Math.log(4*120*Math.pow(pi,2)/Math.pow(wa,2)/re)/Math.log(10)-af).toPrecision(3);
+    }
+  else{form.af.value='out of range'};
+  break;
+  }
+  return true
+  }
+  //-->
+//]]>
+  </script>
+  <base target="_blank">
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Convert Antenna Factor and Gain</h1>
+<p>This calculator converts Gain to Antenna Factor and vice-versa.</p>
+<p>Antenna Factor is widely used for expressing the characteristic of an antenna 
+used for field strength measurement. It is usually frequency dependent, so is 
+often given in the form of a calibration table which is interpolated for 
+intermediate values. Instruments often perform this interpolation automatically 
+when calculating field strength from measured terminal voltage.</p>
+<p>Electric Antenna Factor F<sub>A</sub> is the ratio of electric field strength 
+incident upon and antenna to the loaded antenna terminal voltage, units are 1/m. 
+It may be expressed in dB/m. There is notionally a magnetic antenna factor, but 
+it is used much less than the electric antenna factor.</p>
+<p>Gain of an antenna is defined (IEEE 1983) as <q>the ratio of the radiation 
+intensity, in a given direction, to the radiation intensity that would be 
+obtained if the power accepted by the antenna were radiated isotropically.</q> 
+It may be expressed in dB (or dBi to avoid confusion with other gain 
+references).</p>
+<h1>Calculator</h1>
+<form name="form1" id="form1">
+  <p>Frequency: 
+  <input name="fr" size="10"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)rst()}"
+ onfocus="rst(this.form)" type="text" value="1" tabindex="1" style="height: 22px"> (MHz)</p>
+	<p>Resistance: 
+  <input name="re" size="10"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)rst()}"
+ onfocus="rst(this.form)" type="text" value="50" tabindex="2"> (&#937;)</p>
+	<p>Complete one field below and hit ENTER or SPACE to calculate the other
+value.</p>
+	<p>Gain: 
+	<input name="ga" size="10"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc(this.form,1)}"
+ onfocus="rst(this.form)" type="text" tabindex="3"> (dBi)</p>
+  <p>Antenna Factor: 
+  <input name="af" size="10"
+ onkeyup
+="{if(event.keyCode==0x0d||event.keyCode==0x20)calc(this.form,2)}"
+ onfocus="rst(this.form)" type="text" tabindex="4"> (dB/m)</p>
+</form>
+<h1>Links</h1>
+<ul>
+    <li>IEEE 1983. IEEE Standard Definitions of Terms for Antennas (IEEE Std 
+	145-1983).</li>
+  <li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>29/06/13</td>
+      <td>Initial</td>
+    </tr>
+    <tr>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<p>If you're clever, you will have worked out you can download this
+page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+<p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</p>
+</body>
+</html>

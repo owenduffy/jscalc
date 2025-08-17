@@ -1,0 +1,467 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Ambient noise calculator</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+
+  /*
+  Copyright: 2006 Owen Duffy. All rights reserved.
+  */
+  var ver="2.01"
+  var outwin;
+  id='anc.htm';
+  function init(){
+  return true;
+  }
+
+  function load_ex1(form){
+  form.title.value="Example 1: 144MHz / 4.5dBi vertical ...";
+  form.nga.value=0;
+  form.rxu.selectedIndex=0;
+  form.rnf.value="6.0";
+  form.rr.value=290;
+  form.loss.value="0.50";
+  form.ao2.value=20;
+  form.ao1.value=0;
+  form.mo2.value="0.104";
+  form.mo1.value="0.136";
+  form.rl.value=290;
+  form.ro1.value=290;
+  form.ro2.value=290;
+  form.units.selectedIndex=2;
+  form.notes.value="... Noise measurements in volts."
+  return calc(form);
+  }
+
+  function load_ex2(form){
+  form.title.value="Example 2: 7MHz / dipole.";
+  form.nga.value=0;
+  form.rxu.selectedIndex=0;
+  form.rnf.value="16.6";
+  form.rr.value=290;
+  form.loss.value="1.0";
+  form.ao2.value=30;
+  form.ao1.value=10;
+  form.mo2.value="0.080";
+  form.mo1.value="0.215";
+  form.rl.value=290;
+  form.ro1.value=290;
+  form.ro2.value=290;
+  form.units.selectedIndex=2;
+  form.notes.value=""
+  return calc(form);
+  }
+
+  function load_ex3(form){
+  form.title.value="Example 3: 144MHz / 14 el yagi";
+  form.nga.value=0;
+  form.rxu.selectedIndex=0;
+  form.rnf.value="8.3";
+  form.rr.value=290;
+  form.loss.value="1.0";
+  form.ao2.value=12;
+  form.ao1.value=0;
+  form.mo2.value="0.100";
+  form.mo1.value="0.136";
+  form.rl.value=290;
+  form.ro1.value=290;
+  form.ro2.value=290;
+  form.units.selectedIndex=2;
+  form.notes.value=""
+  return calc(form);
+  }
+
+  function load_ex4(form){
+  form.title.value="Example 4: 1296 / yagi";
+  form.nga.value=0;
+  form.rxu.selectedIndex=0;
+  form.rnf.value="0.7";
+  form.rr.value=290;
+  form.loss.value="0.10";
+  form.ao2.value=10.1;
+  form.ao1.value=0;
+  form.mo2.value="-11.4";
+  form.mo1.value="-16.1";
+  form.rl.value=278;
+  form.ro1.value=278;
+  form.ro2.value=278;
+  form.units.selectedIndex=0;
+  form.notes.value=""
+  return calc(form);
+  }
+
+  function load_ex5(form){
+  form.title.value="Example 5: 144MHz / 14 el yagi";
+  form.nga.value=0;
+  form.rxu.selectedIndex=0;
+  form.rnf.value="8.3";
+  form.rr.value=290;
+  form.loss.value="1.0";
+  form.ao2.value=100;
+  form.ao1.value=0;
+  form.mo2.value="0.100";
+  form.mo1.value="0.140";
+  form.rl.value=290;
+  form.ro1.value=290;
+  form.ro2.value=290;
+  form.units.selectedIndex=2;
+  form.notes.value="Like Example 3, but using a 50 ohm load for Observation #2."
+  return calc(form);
+  }
+
+  function calc(form){
+  console.clear()
+  var log10=Math.log(10)
+  var nga=Number(form.nga.value)
+  var rr=Number(form.rr.value)
+  var rl=Number(form.rl.value)
+  var rnf=Number(form.rnf.value)
+  var loss=Number(form.loss.value)
+  var ao1=Number(form.ao1.value)
+  var ao2=Number(form.ao2.value)
+  var mo1=Number(form.mo1.value)
+  var mo2=Number(form.mo2.value)
+  var ro1=Number(form.ro1.value)
+  var ro2=Number(form.ro2.value)
+  var units=form.units.selectedIndex
+  var unitt=form.units.options[form.units.selectedIndex].text
+  var rxui=form.rxu.selectedIndex
+  var rxut=form.rxu.options[form.rxu.selectedIndex].text
+
+  if(outwin==undefined || outwin.closed)
+  outwin=window.open("","ancout","resizable=yes,scrollbars=yes,width=650,height=550,menubar=yes");
+
+  outwin.document.writeln("<html>\n");
+  outwin.document.writeln("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+  outwin.document.writeln("<HEAD><TITLE>Ambient noise calculator - results<\/TITLE><\/HEAD>\n<body>");
+  outwin.document.writeln("<CENTER><BIG><BIG><B>Ambient noise calculator - results<\/B><\/BIG><\/BIG><\/CENTER>");
+  //outwin.document.writeln("<CENTER><p><font color=\"#FF0000\">DRAFT - under development.<\/font><\/p><\/CENTER>");
+  outwin.document.writeln("<CENTER><p><BIG><B>"+form.title.value+"<\/B><\/BIG><\/p><\/CENTER>");
+  now=new Date()
+  outwin.document.writeln("<CENTER><p>"+now.toLocaleString(undefined,{hour12:false})+" (v"+ver+")</p></CENTER>");
+  outwin.document.writeln("<table align=\"center\" border=\"1\">");
+  outwin.document.writeln("<tr><td colspan=\"4\"><B>Configuration<\/B><\/tr>")
+  outwin.document.writeln("<tr><td>Loss rx-refplane<\/td><td>"+loss.toPrecision(3)+" dB<\/td>"+
+  "<td>Loss rx-refplane temp<\/td><td>"+rl.toPrecision(3)+" K<\/td><\/tr>")
+  if(rxui==0){
+  tr=(Math.pow(10,rnf/10)-1)*rr
+  }
+  else{
+  tr=rnf
+  rnf=10*Math.log(tr/rr+1)/log10
+  }
+  outwin.document.writeln("<tr><td>Rx NF<\/td><td>"+rnf.toPrecision(3)+" dB<\/td>"+
+  "<td>Rx NF temp<\/td><td>"+rr.toPrecision(3)+" K<\/td><\/tr>")
+  outwin.document.writeln("<tr><td>Rx Teq<\/td><td>"+tr.toPrecision(3)+" K<\/td>"+
+  "<td>NGA<\/td><td>"+nga.toPrecision(3)+" dB<\/td><\/tr>")
+  outwin.document.writeln("<tr><td colspan=\"2\"><B>Observation #1<\/B><\/td>"+
+  "<td colspan=\"2\"><B>Observation #2<\/B><\/td><\/tr>")
+  outwin.document.writeln("<tr><td>Attenuation<\/td><td>"+ao1.toPrecision(3)+" dB<\/td>"+
+  "<td>Attenuation<\/td><td>"+ao2.toPrecision(3)+" dB<\/td><\/tr>")
+  outwin.document.writeln("<tr><td>Attenuator temp<\/td><td>"+ro1.toPrecision(3)+" K<\/td>"+
+  "<td>Attenuator temp<\/td><td>"+ro2.toPrecision(3)+" K<\/td><\/tr>")
+  outwin.document.writeln("<tr><td>Measurement<\/td><td>"+mo1.toPrecision(3)+" "+unitt+"<\/td>"+
+  "<td>Measurement<\/td><td>"+mo2.toPrecision(3)+" "+unitt+"<\/td><\/tr>")
+
+  if(mo1==mo2 && ao1==ao2 && ro1==ro2){
+  outwin.document.writeln("<tr><td colspan=\"4\">Unable to continue, check attenuator values and measurement values.<\/td><\/tr>")
+  }
+  else{
+  switch(units){
+  case 0:
+    //dB
+    y=Math.pow(10,(mo2-mo1)/10)
+    break
+  case 1:
+    //power
+    if(mo1>0)y=mo2/mo1
+    break
+  case 2:
+    //volts
+    if(mo1>0)y=Math.pow((mo2/mo1),2)
+    break
+  }
+  go1=Math.pow(10,-ao1/10-loss/10)
+  to1=rl*(Math.pow(10,loss/10)-1)+ ro1*(Math.pow(10,ao1/10)-1)*Math.pow(10,loss/10)
+  go2=Math.pow(10,-ao2/10-loss/10)
+  to2=rl*(Math.pow(10,loss/10)-1)+ ro2*(Math.pow(10,ao2/10)-1)*Math.pow(10,loss/10)
+  y=y*go1/go2 //adjust y to ref plane
+  //console.log(y.toPrecision(3))
+  ta=((to2+tr/go2)-y*(to1+tr/go1))/(y-1)
+  ta=ta/Math.pow(10,nga/10)
+  //console.log(ta.toPrecision(3))
+  if(ta>0){
+    fa=10*Math.log(ta/290)/log10
+    outwin.document.writeln("<tr><td colspan=\"4\"><B>Results<\/B><\/tr>")
+    outwin.document.writeln("<tr><td width=\"100\">F<sub>a<\/sub><\/td><td width=\"100\">"+fa.toPrecision(3)+" dB<\/td>"+
+      "<td width=\"100\">T<sub>a<\/sub><\/td><td>"+ta.toPrecision(4)+" K<\/td>"+
+      "<\/tr>")
+    outwin.document.writeln("<tr><td width=\"100\">S/N degradation<\/td><td width=\"100\">"+(10*Math.log((ta+tr)/ta)/log10).toPrecision(3)+" dB<\/td>"+
+      "<td width=\"100\"><\/td><td><\/td>"+
+      "<\/tr>")
+    }
+  else{
+    outwin.document.writeln("<tr><td width=\"100\">Error: Check input, inconsistent input data results in -ve T<sub>a<\/td><\/tr>")
+    }
+  }
+  outwin.document.writeln("<tr><td colspan=\"4\"><B>Notes<\/B><\/tr>")
+  outwin.document.writeln("<tr><td colspan=\"4\" width=\"100\">"+form.notes.value+"<\/td><\/tr>")
+  outwin.document.writeln("<\/table>");
+  outwin.document.writeln("<p>");
+  outwin.document.writeln("<form>");
+  outwin.document.writeln("<input type=\"button\" value=\"Print\" name=\"prt1\" size=\"20\" onclick=\"return print()\">");
+  outwin.document.writeln("&nbsp;&nbsp;&nbsp;");
+  outwin.document.writeln("<input type=\"button\" value=\"Close\" name=\"cls1\" size=\"20\" onclick=\"return window.close()\">");
+  outwin.document.writeln("<p>&#169; Copyright: Owen Duffy 2005. All rights reserved.<\/p>");
+  outwin.document.writeln("<\/BODY><\/html>");
+  outwin.document.close();
+  outwin.focus();
+  return true;
+  }
+  //-->
+//]]>
+  </script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+      <h1>Ambient noise calculator</h1>
+      <h2>Overview<br>
+      </h2>
+      <p>This article describes a simple method of assessing the
+ambient external noise arriving at an SSB receiver
+system.</p>
+      <p>The method measures the change in audio output power due to
+input noise with a change in input attenuation, and
+given the equivalent noise power of the system components, calculates
+the external noise power.</p>
+      <p>The technique
+depends on the fact that the audio output power of an
+SSB receiver is linearly related to the RF input power (including the
+equivalent internal noise power) up to the onset
+of AGC action, which is typically more than 20dB above the
+equivalent&nbsp; input noise power. By using a known
+external attenuator to keep measured signals in this linear range,
+valid relative measurements can be made of the
+receiver audio output power and absolute results calculated by
+factoring in the attenuator, receiver equivalent
+internal noise power, and other configuration variables.</font></p>
+      <p>&nbsp;</p>
+      <div align="center">
+      <center>
+      <table border="2">
+        <caption>Fig 1: Block diagram of the measurement configuration.</caption>
+        <tbody>
+          <tr>
+            <td><img src="AncBlockDiagram.gif" border="0" height="195"
+ width="632"></td>
+          </tr>
+        </tbody>
+      </table>
+      </center>
+      </div>
+      <p>The terms used in the calculator are as per Fig 1. The
+reference plane would usually be the antenna connector.</p>
+      <p>The audio voltmeter should ideally be a true RMS voltmeter
+with response that is flat across the full audio
+frequency range in the receiver output. It should not be assumed that
+all true RMS digital voltmeters are flat across
+the audio band. In the absence of a suitable true RMS meter, a
+conventional rectifier type AC voltmeter with adequate
+frequency response will introduce only a small error.</p>
+      <p>The Noise Figure of the receiver must be known. If the noise
+figure is not known, but some other expression of
+sensitivity and bandwidth is known, the&nbsp;&nbsp; <a
+ href="http://www.owenduffy.net/calc/RxSensitivityCalc.htm"><font
+ face="Century Gothic, Arial, Helvetica">Receiver sensitivity
+metric converter</font></a> may be of help to obtain the Noise Figure.</p>
+      <p>The attenuator must have calibrated steps or settings.</p>
+      <h2>Measurement</h2>
+      <p>The measurement process depends on linear operation of the
+receiver. Care must be taken that the receiver does not
+suffer overload, audio clipping or any AGC gain compression when
+measurements are taken.</p>
+      <p>The measurement process is as follows:</p>
+      <ol>
+        <li>setup the equipment as shown in Figure 1</li>
+        <li>enter the <b>Noise Figure</b> and <b>Loss Rx to ref plane</b>
+figures on the calculator form</li>
+        <li>set the attenuator to zero</li>
+        <li>select the appropriate <b>Noise measurement units</b> on
+the form</li>
+        <li>set the receiver to conditions for which the Noise Figure
+is known</li>
+        <li>tune the receiver to a quiet channel</li>
+        <li>adjust the attenuator for the minimum attenuation
+consistent with no AGC compression / S-meter deflection</li>
+        <li>enter the attenuator setting on the calculator form in the <b>Observation</b>
+          <b>#1 / Attenuator</b> box</li>
+        <li>adjust the receiver audio gain and measure the audio output</li>
+        <li>enter the measurement in the <b>Observation</b> <b>#1 /
+Measurement</b> box</li>
+        <li>increase the attenuation until the audio output changes
+noticeably</li>
+        <li>enter the attenuator setting on the calculator form in the <b>Observation</b>
+          <b>#2 / Attenuator</b> box</li>
+        <li>measure the audio output (do NOT adjust the receiver audio
+gain, if you need to adjust the receiver audio gain, you
+must go back to step 9</li>
+        <li>enter the measurement in the <b>Observation</b> <b>#2 /
+Measurement</b> box</li>
+        <li>hit the form calculate button for results.</li>
+      </ol>
+      <p>The calculator uses the entered data to calculate the ambient
+noise factor (F<sub>a</sub>) and the ambient noise
+temperature (T<sub>a</sub>).</p>
+      <h2>Data entry</h2>
+      <p>Noise measurements may be entered depending on your selection
+of "Noise measurement&nbsp; units" on the input form,
+(consistently) in:</p>
+      <ul>
+        <li>dBs;</li>
+        <li>Watts (or proportional to Watts by a constant, eg all input
+in mW); or</li>
+        <li>Volts&nbsp; (or proportional to Volts by a constant, eg all
+input in mV)</li>
+      </ul>
+      <p>Temperature for each of the elements can be entered. In the
+absence of other knowledge, use room temperature of 290
+K.</p>
+<p>Noiseless Gain Adjustment (NGA) is noiseless gain or loss, use it to factor 
+in noiseless gain adjustment at the antenna (such as mismatch loss).</p>
+      <p>Enter numeric data only as a number in decimal format, no
+units.</p>
+      <p>The calculator will stop processing if it detects
+conditions that would not occur in practice (eg negative
+T<sub>a</sub>).</p>
+      <h2>Input form</h2>
+      <form method="post" action="../_derived/nortbots.htm" onSubmit="location.href='../_derived/nortbots.htm';return false;" webbot-onSubmit="" webbot-action="--WEBBOT-SELF--">
+        <div align="left">
+        <table border="2" width="762">
+          <tbody>
+            <tr>
+              <td colspan="4" width="750"><b>General:</b></td>
+            </tr>
+            <tr>
+              <td colspan="4" width="750">Title: <input name="title"
+ size="71" tabindex="1" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242">Noise measurement units</td>
+              <td width="169">
+              <select size="1" name="units" tabindex="2">
+              <option selected="selected">dB</option>
+              <option>Watts</option>
+              <option>Volts</option>
+              </select>
+              </td>
+              <td width="242">NGA (dB)</td>
+              <td width="79">
+			  <input name="nga" size="6" value="0"
+ tabindex="3" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242">
+              <select size="1" name="rxu" tabindex="4">
+              <option selected="selected">Rx Noise Figure (dB)</option>
+              <option>Rx Noise Temperature (K)</option>
+              </select>
+              </td>
+              <td width="169">
+			  <input name="rnf" size="4" tabindex="5"
+ value="6" type="text"></td>
+              <td width="242">Temperature (K)</td>
+              <td width="79">
+			  <input name="rr" size="6" value="290"
+ tabindex="6" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242">Loss Rx to ref plane</td>
+              <td width="169">
+			  <input name="loss" size="6" value="0"
+ tabindex="7" type="text"></td>
+              <td width="178">Temperature (K)</td>
+              <td width="149">
+			  <input name="rl" size="6" value="290"
+ tabindex="8" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242"><b>Measurements:</b></td>
+              <td width="169"><b>Observation #1</b></td>
+              <td colspan="2" width="327"><b>Observation #2</b></td>
+            </tr>
+            <tr>
+              <td width="242"><b>Attenuator (dB)</b></td>
+              <td width="169">
+			  <input name="ao1" size="6" value="1000"
+ tabindex="9" type="text"></td>
+              <td colspan="2" width="327">
+			  <input name="ao2" size="6"
+ value="0" tabindex="10" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242"><b>Measurement</b></td>
+              <td width="169">
+			  <input name="mo1" size="8" tabindex="11"
+ type="text"></td>
+              <td colspan="2" width="327">
+			  <input name="mo2" size="8"
+ tabindex="12" type="text"></td>
+            </tr>
+            <tr>
+              <td width="242"><b>Temperature (K)</b></td>
+              <td width="169">
+			  <input name="ro1" size="6" value="290"
+ tabindex="13" type="text"></td>
+              <td colspan="2" width="327">
+			  <input name="ro2" size="6"
+ value="290" tabindex="14" type="text"></td>
+            </tr>
+            <tr>
+              <td colspan="4" width="750">&nbsp;</td>
+            </tr>
+            <tr>
+              <td colspan="4" width="750"><b>Notes:</b></td>
+            </tr>
+            <tr>
+              <td colspan="4" width="750">
+              <p>
+			  <textarea rows="7" name="notes" cols="73" tabindex="15"
+ style="font-family: Courier New; font-size: 12pt;"></textarea></p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+        <p><input value="Calculate" name="B1"
+ onclick="return calc(this.form)" type="button">&nbsp;<input
+ value="Example 1" name="E1" onclick="return load_ex1(this.form)"
+ type="button"> <input value="Example 2" name="E2"
+ onclick="return load_ex2(this.form)" type="button"> <input
+ value="Example 3" name="E3" onclick="return load_ex3(this.form)"
+ type="button"> <input value="Example 4" name="E4"
+ onclick="return load_ex4(this.form)" type="button"> <input
+ value="Example 5" name="E5" onclick="return load_ex5(this.form)"
+ type="button"> <input value="Reset" name="B2" type="reset"></p>
+      </form>
+      <p>If you're clever, you will have worked out you can download
+this page to your hard disk. If you're smart, you won't,
+you will run it from the web site and automatically take advantage of
+any updates.</p>
+      <script language="Javascript" type="text/javascript">
+//<![CDATA[
+<!--
+        document.writeln("<p>"+id);
+        //-->
+//]]>
+      </script>
+      <p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

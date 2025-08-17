@@ -1,0 +1,490 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+  <script>
+  MathJax = {
+    tex: {inlineMath: [['\\(', '\\)']]},
+    chtml: { displayAlign: 'left' }
+  };
+  </script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate Z from shunt s21 - enhanced</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style7 {
+	  text-align: left;
+  }
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function parsecomplex(r,i){
+if(/^\s*(.*?)\s*$/.test(r.value)){
+  r.value=r.value.replace(/^\s*(.*?)\s*$/,"$1")
+  }
+if(/[+-]j/.test(r.value)){
+  i.value=r.value.replace(/.*?([+-]j.*)/,"$1")
+  r.value=r.value.replace(/(.*?)[+-]j.*/,"$1")
+  }
+if(/^\S+(?:\s+|,)\S+$/.test(r.value)){
+  i.value=r.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+  r.value=r.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+  }
+return 0;
+}
+
+function calc(){
+pi=4*Math.atan(1);
+log10=Math.log(10);
+z50=new Complex(50,0);
+
+//calculate zc
+parsecomplex(frmCalc.zcr,frmCalc.zci)
+zcr=1.0*frmCalc.zcr.value;
+frmCalc.zci.value=frmCalc.zci.value.replace(/(?:\+j)|(\-)j/,"$1")
+zci=1.0*frmCalc.zci.value
+zc=new Complex(zcr,zci);
+
+if(frmCalc.zctype.selectedIndex==1){
+  zc=new Complex(zcr*Math.cos(zci/180*pi),zcr*Math.sin(zci/180*pi));
+  }
+if(frmCalc.zctype.selectedIndex==2){
+  zc=new Complex(zcr*Math.cos(zci),zcr*Math.sin(zci));
+  }
+if(frmCalc.zctype.selectedIndex==3){
+  zc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zc),Complex.subtract(Complex.one,zc)));
+  }
+if(frmCalc.zctype.selectedIndex==4){
+  zc=new Complex(zcr*Math.cos(zci/180*pi),zcr*Math.sin(zci/180*pi));
+  zc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zc),Complex.subtract(Complex.one,zc)));
+  }
+if(frmCalc.zctype.selectedIndex==5){
+  zc=new Complex(zcr*Math.cos(zci),zcr*Math.sin(zci));
+  zc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zc),Complex.subtract(Complex.one,zc)));
+  }
+if(frmCalc.zctype.selectedIndex==6){
+  if(zcr>0)zcr=NaN;
+  zcr=Math.pow(10,zcr/20);
+  zc=new Complex(zcr*Math.cos(zci/180*pi),zcr*Math.sin(zci/180*pi));
+  zc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zc),Complex.subtract(Complex.one,zc)));
+  }
+if(frmCalc.zctype.selectedIndex==7){
+  if(zcr>0)zcr=NaN;
+  zcr=Math.pow(10,zcr/20);
+  zc=new Complex(zcr*Math.cos(zci),zcr*Math.sin(zci));
+  zc=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zc),Complex.subtract(Complex.one,zc)));
+  }
+frmCalc.zc.value=zc.toString(4);
+
+//calculate zl from s11 of Port 2
+parsecomplex(frmCalc.zlr,frmCalc.zli)
+zlr=1.0*frmCalc.zlr.value;
+frmCalc.zli.value=frmCalc.zli.value.replace(/(?:\+j)|(\-)j/,"$1")
+zli=1.0*frmCalc.zli.value
+zl=new Complex(zlr,zli);
+
+if(frmCalc.zltype.selectedIndex==1){
+  zl=new Complex(zlr*Math.cos(zli/180*pi),zlr*Math.sin(zli/180*pi));
+  }
+if(frmCalc.zltype.selectedIndex==2){
+  zl=new Complex(zlr*Math.cos(zli),zlr*Math.sin(zli));
+  }
+if(frmCalc.zltype.selectedIndex==3){
+  zl=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zl),Complex.subtract(Complex.one,zl)));
+  }
+if(frmCalc.zltype.selectedIndex==4){
+  zl=new Complex(zlr*Math.cos(zli/180*pi),zlr*Math.sin(zli/180*pi));
+  zl=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zl),Complex.subtract(Complex.one,zl)));
+  }
+if(frmCalc.zltype.selectedIndex==5){
+  zl=new Complex(zlr*Math.cos(zli),zlr*Math.sin(zli));
+  zl=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zl),Complex.subtract(Complex.one,zl)));
+  }
+if(frmCalc.zltype.selectedIndex==6){
+  if(zlr>0)zlr=NaN;
+  zlr=Math.pow(10,zlr/20);
+  zl=new Complex(zlr*Math.cos(zli/180*pi),zlr*Math.sin(zli/180*pi));
+  zl=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zl),Complex.subtract(Complex.one,zl)));
+  }
+if(frmCalc.zltype.selectedIndex==7){
+  if(zlr>0)zlr=NaN;
+  zlr=Math.pow(10,zlr/20);
+  zl=new Complex(zlr*Math.cos(zli),zlr*Math.sin(zli));
+  zl=Complex.multiply(z50,Complex.divide(Complex.add(Complex.one,zl),Complex.subtract(Complex.one,zl)));
+  }
+frmCalc.zl.value=zl.toString(4);
+
+//calculate zs from s21 with zc in series
+parsecomplex(frmCalc.s21cr,frmCalc.s21ci)
+s21cr=1.0*frmCalc.s21cr.value;
+frmCalc.s21ci.value=frmCalc.s21ci.value.replace(/(?:\+j)|(\-)j/,"$1")
+s21ci=1.0*frmCalc.s21ci.value
+s21c=new Complex(s21cr,s21ci);
+
+if(frmCalc.s21ctype.selectedIndex==1){
+  s21c=new Complex(s21cr*Math.cos(s21ci/180*pi),s21cr*Math.sin(s21ci/180*pi));
+  }
+if(frmCalc.s21ctype.selectedIndex==2){
+  s21c=new Complex(s21cr*Math.cos(s21ci),s21cr*Math.sin(s21ci));
+  }
+if(frmCalc.s21ctype.selectedIndex==3){
+  s21cr=Math.pow(10,s21cr/20);
+  s21c=new Complex(s21cr*Math.cos(s21ci/180*pi),s21cr*Math.sin(s21ci/180*pi));
+  }
+if(frmCalc.s21ctype.selectedIndex==4){
+  s21cr=Math.pow(10,s21cr/20);
+  s21c=new Complex(s21cr*Math.cos(s21ci),s21cr*Math.sin(s21ci));
+  }
+
+//calculate zs
+//zs=1/(s21c/(zc*(1-s21c))-1/zl)
+zs=Complex.subtract( Complex.divide(s21c,  Complex.multiply(zc, Complex.subtract(Complex.one,s21c) )  ) , zl.inverse()  ).inverse()
+
+frmCalc.zs.value=zs.toString(4);
+
+//calculate zu from s21 with zu in series
+if(/^\s*(.*?)\s*$/.test(frmCalc.s21ur.value)){
+  frmCalc.s21ur.value=frmCalc.s21ur.value.replace(/^\s*(.*?)\s*$/,"$1")
+  }
+
+if(/[+-]j/.test(frmCalc.s21ur.value)){
+  frmCalc.s21ui.value=frmCalc.s21ur.value.replace(/.*?([+-]j.*)/,"$1")
+  frmCalc.s21ur.value=frmCalc.s21ur.value.replace(/(.*?)[+-]j.*/,"$1")
+  }
+if(/^\S+(?:\s+|,)\S+$/.test(frmCalc.s21ur.value)){
+  frmCalc.s21ui.value=frmCalc.s21ur.value.replace(/\S+(?:\s+|,)(\S+)/,"$1")
+  frmCalc.s21ur.value=frmCalc.s21ur.value.replace(/(\S+)(?:\s+|,)\S+/,"$1")
+  }
+
+s21ur=1.0*frmCalc.s21ur.value;
+frmCalc.s21ui.value=frmCalc.s21ui.value.replace(/(?:\+j)|(\-)j/,"$1")
+s21ui=1.0*frmCalc.s21ui.value
+s21u=new Complex(s21ur,s21ui);
+
+if(frmCalc.s21utype.selectedIndex==1){
+  s21u=new Complex(s21ur*Math.cos(s21ui/180*pi),s21ur*Math.sin(s21ui/180*pi));
+  }
+if(frmCalc.s21utype.selectedIndex==2){
+  s21u=new Complex(s21ur*Math.cos(s21ui),s21ur*Math.sin(s21ui));
+  }
+if(frmCalc.s21utype.selectedIndex==3){
+  s21ur=Math.pow(10,s21ur/20);
+  s21u=new Complex(s21ur*Math.cos(s21ui/180*pi),s21ur*Math.sin(s21ui/180*pi));
+  }
+if(frmCalc.s21utype.selectedIndex==4){
+  s21ur=Math.pow(10,s21ur/20);
+  s21u=new Complex(s21ur*Math.cos(s21ui),s21ur*Math.sin(s21ui));
+  }
+
+//calculate zu
+//zu=s21/(1/zs+1/zl)/(1-s21)
+zu=Complex.divide(     Complex.divide(s21u,Complex.add(zs.inverse(),zl.inverse())) ,  Complex.subtract(Complex.one,s21u)   )
+
+frmCalc.zu.value=zu.toString(4);
+frmCalc.yu.value=zu.inverse().toString(4);
+}
+
+function rst(){
+frmCalc.zc.value="";
+frmCalc.zs.value="";
+frmCalc.zl.value="";
+frmCalc.zu.value="";
+frmCalc.yu.value="";
+}    
+
+function load_ex1(form){
+form.reset();
+form.title.value="Example 1:";
+form.zctype.selectedIndex=3;
+form.zltype.selectedIndex=3;
+form.s21ctype.selectedIndex=0;
+form.s21utype.selectedIndex=0;
+form.zcr.value=0.001;
+form.zci.value=-0.0001;
+form.zlr.value=-0.1;
+form.zli.value=0.1;
+form.s21cr.value=0.7101150500759854;
+form.s21ci.value=-0.012752910971155227;
+form.s21ur.value=0.10002226596912751;
+form.s21ui.value=0.0746192814985185;
+return calc(form);
+}
+
+function load_ex2(form){
+form.reset();
+form.title.value="Example 2: Test inductor @ 7.09MHz";
+form.zctype.selectedIndex=4;
+form.zltype.selectedIndex=4;
+form.s21ctype.selectedIndex=1;
+form.s21utype.selectedIndex=1;
+form.zcr.value=0.000858505;
+form.zci.value=-157.077970273;
+form.zlr.value=0.003928713;
+form.zli.value=-153.088845019;
+form.s21cr.value=0.667847511;
+form.s21ci.value=0.110348625;
+form.s21ur.value=0.021436980;
+form.s21ui.value=85.138270513;
+return calc(form);
+}
+
+function load_ex3(form){
+form.reset();
+form.title.value="Example 3: Test inductor @ 30.0MHz";
+form.zctype.selectedIndex=4;
+form.zltype.selectedIndex=4;
+form.s21ctype.selectedIndex=1;
+form.s21utype.selectedIndex=1;
+form.zcr.value=0.001121284;
+form.zci.value=-135.100627648;
+form.zlr.value=0.011049202;
+form.zli.value=-119.769905646;
+form.s21cr.value=0.668459048;
+form.s21ci.value=0.560417674;
+form.s21ur.value=0.087169952;
+form.s21ui.value=83.298840218;
+return calc(form);
+}
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate Z from shunt s21 - enhanced</h1>
+<p>This calculator calculates Z from shunt s21 and related calibration 
+measurements.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+        <td>
+		&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 121px">&nbsp;</td>
+        <td>&nbsp;</td>
+        <td style="width: 126px" class="auto-style6">
+		Real /magnitude</td>
+        <td class="auto-style6">
+		Imaginary / angle</td>
+        </tr>
+        <tr>
+        <td style="width: 121px; height: 27px;" class="auto-style7">Zc</td>
+        <td style="height: 27px" class="auto-style7"><font face="Arial">
+        <select size="1" name="zctype" tabindex="5" style="width: 120px" onfocus="rst(this.form)">
+        <option>a+jb</option>
+        <option>r,&#952;(&deg;)</option>
+        <option>r,&#952;(&#7580;)</option>
+        <option> S11 Real,Imaginary</option>
+        <option> S11 &#961;,&#952;(&deg;)</option>
+        <option> S11 &#961;,&#952;(&#7580;)</option>
+        <option> S11 &#961;(dB),&#952;(&deg;)</option>
+        <option> S11 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="zcr" size="30" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="zci" size="10" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        </tr>
+        <tr>
+        <td style="width: 121px; height: 27px;" class="auto-style7">Zl</td>
+        <td style="height: 27px" class="auto-style7"><font face="Arial">
+        <select size="1" name="zltype" tabindex="5" style="width: 120px" onfocus="rst(this.form)">
+        <option>a+jb</option>
+        <option>r,&#952;(&deg;)</option>
+        <option>r,&#952;(&#7580;)</option>
+        <option> S11 Real,Imaginary</option>
+        <option> S11 &#961;,&#952;(&deg;)</option>
+        <option> S11 &#961;,&#952;(&#7580;)</option>
+        <option> S11 &#961;(dB),&#952;(&deg;)</option>
+        <option> S11 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="zlr" size="30" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="zli" size="10" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        </tr>
+        <tr>
+        <td style="width: 121px; height: 27px;" class="auto-style7">s21c</td>
+        <td style="height: 27px" class="auto-style7"><font face="Arial">
+        <select size="1" name="s21ctype" tabindex="5" style="width: 120px" onfocus="rst(this.form)">
+        <option> S21 Real,Imaginary</option>
+        <option> S21 &#961;,&#952;(&deg;)</option>
+        <option> S21 &#961;,&#952;(&#7580;)</option>
+        <option> S21 &#961;(dB),&#952;(&deg;)</option>
+        <option> S21 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="s21cr" size="30" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" >&nbsp;&nbsp;
+		</td>
+        <td style="height: 27px;" class="auto-style7">
+		<input name="s21ci" size="10" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        </tr>
+        <tr>
+        <td style="width: 121px" class="auto-style7">s21u</td>
+        <td class="auto-style7"><font face="Arial">
+        <select size="1" name="s21utype" tabindex="8" style="width: 120px" onfocus="rst(this.form)">
+        <option> S21 Real,Imaginary</option>
+        <option> S21 &#961;,&#952;(&deg;)</option>
+        <option> S21 &#961;,&#952;(&#7580;)</option>
+        <option> S21 &#961;(dB),&#952;(&deg;)</option>
+        <option> S21 &#961;(dB),&#952;(&#7580;)</option>
+        </select></font></td>
+        <td class="auto-style7">
+		<input name="s21ur" size="30" maxlength="30" onfocus="rst(this.form)"
+ tabindex="9" type="text" ></td>
+        <td class="auto-style7">
+		<input name="s21ui" size="10" maxlength="30" onfocus="rst(this.form)"
+ tabindex="6" type="text" ></td>
+        </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate"
+ onclick="calc();" type="button" tabindex="14" >&nbsp; 
+		<input type="button"
+value="Example 1" name="B4" onclick="return load_ex1(this.form)" tabindex="15" />&nbsp; 
+		<input type="button"
+value="Example 2" name="B5" onclick="return load_ex2(this.form)" tabindex="16" />&nbsp; 
+		<input type="button"
+value="Example 3" name="B6" onclick="return load_ex3(this.form)" tabindex="16" /></td>
+        <td>
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+        <td>&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 150">Zc (&#937;)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="zc" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style7">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 150">Zs (&#937;)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="zs" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style7">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 150; height: 28px;">Zl (&#937;)</td>
+        <td class="auto-style7" colspan="2" style="height: 28px">
+		<input name="zl" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style7" style="height: 28px">
+			</td>
+        </tr>
+        <tr>
+        <td style="width: 150">Zu (&#937;)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="zu" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style7">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 150">Yu (&#937;)</td>
+        <td class="auto-style7" colspan="2">
+		<input name="yu" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td class="auto-style7">
+		&nbsp;</td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<p>Inputs are assumed wrt 50+j0 (&#937;).</p>
+<p>A shunt impedance Zc is used to find the equivalent source impedance of Port 
+1 for improved accuracy. Zc is measured using a s11 reflection measurement.</p>
+<p>Port 2 input impedance is measured by s11 reflection as Zl.</p>
+<p>s21c is an s21 measurement with Zc in shunt from Port 1 to Port 2.</p>
+<p>s21u&nbsp; is an s21 measurement with Zu (the unknown) in shunt from Port 1 
+to Port 2.</p>
+<h1>Links / references</h1>
+<ul>
+	<li>Agilent. Feb 2009. Impedance Measurement 5989-9887EN.</li>
+	<li>Agilent. Jul 2001. Advanced impedance measurement capability of the RF 
+	I-V method compared to the network analysis method 5988-0728EN.</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>16/02/2021</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,206 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate Antenna Q from VSWR bandwidth measurement</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  .auto-style7 {
+	text-align: left;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+fr=1.0e6*frmCalc.fr.value;
+bw=1.0e3*frmCalc.bw.value;
+bwvswr=1.0*frmCalc.bwvswr.value;
+vswrmin=1.0*frmCalc.vswrmin.value;
+
+vswr=bwvswr
+var rho=(vswr-1)/(vswr+1)
+var vswrmin=1.0*frmCalc.vswrmin.value
+var rhomin=(vswrmin-1)/(vswrmin+1)
+
+//adjust the VSWR for matched
+var zo=new Complex(1,0);
+if(frmCalc.Rin.selectedIndex==0){var zl=new Complex(1/vswrmin,0)}
+else{var zl=new Complex(vswrmin,0)};
+var xmax=200.0
+var xmin=0.0
+//var rho=0.0
+for(i=50;i;i--){
+  zl.x=(xmin+xmax)/2.0
+  s11=Complex.divide(Complex.subtract(zl,zo),Complex.add(zl,zo));
+  if(Math.abs(s11.abs()-rho)<0.00001){break}
+  if(s11.abs()>rho){xmax=zl.x}
+  else{xmin=zl.x}
+  }
+zo.r=zl.r
+s11=Complex.divide(Complex.subtract(zl,zo),Complex.add(zl,zo));
+rho=s11.abs();
+vswr=(1+rho)/(1-rho);
+q=fr/bw*(vswr-1)/Math.pow(vswr,0.5);
+hpbw=1e3*bw*Math.pow(vswr,0.5)/(vswr-1);
+
+frmCalc.q.value=q.toFixed(1);
+frmCalc.hpbw.value=hpbw.toPrecision(3)/1e6;
+}
+
+function rst(){
+  frmCalc.q.value="";
+  frmCalc.hpbw.value="";
+  }    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate Antenna Q from VSWR bandwidth measurement</h1>
+<p>This calculator allows calculation of the antenna Q from VSWR bandwidth for 
+matched antennas that are well represented as a simple series resonant circuit with 
+constant R near resonance.</p>
+<p>The calculator is usable even if R varies a little, the error will be quite small if dR/df&lt;&lt;dX/df.</p>
+<p>The calculator will not give accurate results for antennas with multiple 
+resonances spread over nearby frequencies, eg some types of Yagi antennas.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+        <td style="width: 48px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 446px"></td>
+      </tr>
+      <tr>
+        <td colspan="2">Frequency for min VSWR (&lt;1.5) (MHz)</td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="fr" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="2" type="text"></td>
+      </tr>
+        <tr>
+        <td style="width: 170px" class="auto-style7">Min VSWR</td>
+        <td style="width: 110px" class="auto-style7">
+		<select name="Rin" tabindex="3" onfocus="rst(this.form)" style="width: 76px">
+		<option selected="">R&lt;R<sub>0</sub></option>
+		<option>R&gt;R<sub>0</sub></option>
+		</select></td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="vswrmin" value="1.000" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="4" type="text"></td>
+        </tr>
+        <tr>
+        <td colspan="2">VSWR</td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="bwvswr" value="2.618" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="5" type="text"></td>
+        </tr>
+        <tr>
+        <td colspan="2">Bandwidth @ VSWR (kHz)</td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="bw" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="6" type="text"></td>
+        </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="7" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">Half power bandwidth (kHz)</td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="hpbw" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    	<tr>
+        <td colspan="2">Q</td>
+        <td style="width: 48px" class="auto-style6">
+		<input name="q" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>If Min VSWR is greater than 1, it matters whether R is less than or greater 
+than R0, select as appropriate.</p>
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense.</p>
+<p>The technique for calculating bandwidth from VSWR other than 2.618 is an 
+approximation that is valid for loads where X changes much faster than R with 
+frequency about minimum VSWR. </p>
+<p>VSWR should be significantly larger than Min VSWR. For best accuracy, min 
+VSWR should be near to 1, and VSWR at which the bandwidth is measured should be 
+near to 2.6 (which is the half power bandwidth for a matched antenna).</p>
+<h1>References / Links</h1>
+<ul>
+	<li><a href="https://owenduffy.net/blog/?p=1736">Antennas and Q</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>27/05/2014</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>21/04/2016</td>
+      <td>Calculation from min VSWR added.</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

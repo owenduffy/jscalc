@@ -1,0 +1,195 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<script>
+  MathJax = {
+    loader: {load: ['[tex]/ams']},
+    tex: {inlineMath: [['\\(', '\\)']],packages: {'[+]': ['ams']}},
+    chtml: { displayAlign: 'left' }
+  
+
+  };
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Two point thermistor calibration</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  .auto-style7 {
+	  font-family: "Trebuchet MS";
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2014 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+rst()
+
+var i
+t0=273.15;
+c0=299792458;
+pi=4*Math.atan(1);
+r1=1.0*frmCalc.r1.value;
+r2=1.0*frmCalc.r2.value;
+t1=1.0*frmCalc.t1.value;
+t2=1.0*frmCalc.t2.value;
+
+beta=-Math.log(r1/r2)/(1/(t0+t2)-1/(t0+t1))
+r25=r1/Math.exp(-beta*(1/(t0+25)-1/(t0+t1)))
+frmCalc.beta.value=beta.toFixed(0);
+frmCalc.r25.value=r25.toFixed(0);
+
+}
+
+function rst(){
+  frmCalc.beta.value="";
+  frmCalc.r25.value="";
+  }    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Two point thermistor calibration</h1>
+<p>This calculator calculates R<sub><span class="auto-style7">25</span></sub> 
+and B for the thermistor model \( T=\frac1{\frac1{T_0}+\frac1{B} ln 
+\frac{R}{R_0}}\)
+ where T and To are 
+absolute (K).</p>
+<p>Use this calculator to determine R<sub><span class="auto-style7">25</span></sub> 
+and B from T,R pairs measured from either a thermistor or thermometer.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td style="width: 144px"><strong>Inputs:</strong></td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+      <tr>
+        <td style="width: 144px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		T (&deg;C)</td>
+        <td style="width: 80px" class="auto-style6">
+		R (&#937;)</td>
+      </tr>
+      <tr>
+        <td style="width: 144px" rowspan="2">Measurements</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="t1" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="r1" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 80px" class="auto-style6">
+		<input name="t2" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="r2" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="3"><input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="6" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 144px">R<sub><span class="auto-style7">25</span></sub></td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="r25" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+        </tr>
+        <tr>
+        <td style="width: 144px">B</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="beta" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The model is an approximate one, and you will likely get different parameters 
+for different measurement points... though hopefully only a small change. The 
+best thing to do is to use data points towards each end of the intended 
+operating range. It also helps if the first data point is close to 25&deg;.</p>
+<h1>References / Links</h1>
+<ul>
+	<li><a href="http://en.wikipedia.org/wiki/Thermistor">Thermistor</a></li>
+	<li> </li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>12/06/2015</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td style="height: 29px"><b>1.02</b></td>
+      <td style="height: 29px">&nbsp;</td>
+      <td style="height: 29px">&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

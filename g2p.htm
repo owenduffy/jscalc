@@ -1,0 +1,31 @@
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type" />
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/URI.js/1.19.0/URI.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/URI.js/1.19.0/jquery.URI.min.js"></script>
+</head>
+<body>
+<script>
+var uri=new URI(location.search);
+var newurl="";
+var i=0;
+for (var key in uri.query(true)){
+  if(i++==0){
+    var newurl=uri.query(true)[key];
+    if(newurl=="") break;
+    document.writeln("<form action=\""+newurl+"\" method=\"post\" name=\"f1\">");
+  }
+  else{
+    document.writeln("<input name=\""+key+"\" type=\"hidden\" value=\""+uri.query(true)[key]+"\"/><br>");
+  }
+}
+if(newurl!=""){
+  document.writeln("</form>");
+  f1.submit()
+}
+</script>
+</body>
+</html>

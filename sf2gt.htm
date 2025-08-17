@@ -1,0 +1,176 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate G/T from Sun noise Y measurement</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+
+function calc_u(){
+freq=Math.abs(frmCalc.freq.value);
+//xs=1.0*frmCalc.xs.value;
+sfu=Math.abs(frmCalc.sfu.value);
+y=frmCalc.y.value*1.0;
+gain=frmCalc.gain.value*1.0;
+//xl=1.0*frmCalc.xl.value;
+
+//estimate beamwidth correcton
+bw=70/Math.pow(Math.pow(10,gain/10)/9.9/0.6,0.5);
+if(freq<3000){drs=1.78*Math.pow(freq,-0.155);}
+else{drs=0.5;}
+
+bc=10*Math.log(1+0.38*Math.pow(drs/bw,2))/Math.log(10);
+
+c0=299792458;
+wl=c0/(freq*1e6);
+kb=1.3806488E-23;
+pi=4*Math.atan(1);
+gt=10*Math.log(   ((Math.pow(10,(y+bc)/10)-1)*8*pi*kb)  / (sfu*1e-22*Math.pow(wl,2))   )/Math.log(10);
+
+frmCalc.gt.value=gt.toFixed(2);
+//frmCalc.gt.value=bc.toFixed(5);
+}
+
+
+function rst(){
+frmCalc.gt.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate G/T from Sun noise Y measurement</h1>
+<p>***DRAFT***</p>
+<p>This calculator allows calculation of G/T from Sun noise Y measurement</p>
+<p>.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td style="width: 149px"><strong>Inputs:</strong></td>
+        <td style="width: 80px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Frequency (MHz):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="freq" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text"></td>
+        <td style="width: 339px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Solar flux (SFU):</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="sfu" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        <td style="width: 339px" class="auto-style6">
+		MUST be at the measurement frequency,<br>see <a href="qsrf/index.htm">Quiet sun radio flux interpolations</a>.</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Y factor (dB)</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="y" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="4" type="text"></td>
+        <td style="width: 339px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">Antenna gain (dB)</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="gain" value="0" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="5" type="text"></td>
+        <td style="width: 339px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2"><input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="6" ></td>
+        <td style="width: 339px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+        <td style="width: 339px">&nbsp;</td>
+      </tr>
+      <tr>
+        <td style="width: 149px">G/T (dB/K)</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="gt" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td style="width: 339px">
+		&nbsp;</td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>24/04/2014</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate uncertainty of ReturnLoss and VSWR given coupler directivity</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style8 {
+	text-align: left;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+  <base target="_blank">
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+  </script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+id='';
+
+function calc_u(){
+rst();
+pi=4*Math.atan(1);
+log10=Math.log(10);
+dir=frmCalc.dir.value*1.0;
+rl=frmCalc.rl.value*1.0;
+
+dir=Math.pow(10,dir/20);
+switch(frmCalc.rtype.selectedIndex){
+case 0:
+  rl=Math.pow(10,rl/20);
+  break;
+case 1:
+  rl=(rl+1)/(rl-1);
+  break
+  }
+  if(rl>=dir){
+    frmCalc.rlu1.value=(-20*Math.log((1/rl+1/dir)/(1/rl))/log10).toPrecision(3)
+    frmCalc.rlu2.value=(Infinity).toPrecision(3)
+    frmCalc.rl1.value=(-20*Math.log((1/rl+1/dir))/log10).toPrecision(3)
+    frmCalc.rl2.value=(Infinity).toPrecision(3)
+    frmCalc.vswr2.value=((1+(1/rl+1/dir))/(1-(1/rl+1/dir))).toPrecision(3)
+    frmCalc.vswr1.value=(1.0).toPrecision(3)
+    }
+  if(rl<dir){
+    frmCalc.rlu1.value=(-20*Math.log((1/rl+1/dir)/(1/rl))/log10).toPrecision(3)
+    frmCalc.rlu2.value=(-20*Math.log((1/rl-1/dir)/(1/rl))/log10).toPrecision(3)
+    frmCalc.rl1.value=(-20*Math.log((1/rl+1/dir))/log10).toPrecision(3)
+    frmCalc.rl2.value=(-20*Math.log((1/rl-1/dir))/log10).toPrecision(3)
+    frmCalc.vswr2.value=((1+(1/rl+1/dir))/(1-(1/rl+1/dir))).toPrecision(3)
+    frmCalc.vswr1.value=((1+(1/rl-1/dir))/(1-(1/rl-1/dir))).toPrecision(3)
+    }
+    frmCalc.pe.value=(180/pi*Math.atan(rl/dir)).toPrecision(3)
+}
+
+function rst(){
+frmCalc.rlu1.value="";
+frmCalc.rlu2.value="";
+frmCalc.rl1.value="";
+frmCalc.rl2.value="";
+frmCalc.vswr1.value="";
+frmCalc.vswr2.value="";
+frmCalc.pe.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate uncertainty of ReturnLoss and VSWR given coupler directivity</h1>
+<p>This calculator calculates uncertainty of ReturnLoss and VSWR given coupler 
+directivity.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+        <td>
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td>Min coupler directivity (dB)</td>
+        <td>
+		<input name="dir" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="2" type="text" style="height: 22px"></td>
+        <td>
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td>
+		<select name="rtype" tabindex="3" onfocus="rst(this.form)">
+		<option selected="">ReturnLoss</option>
+		<option>VSWR</option>
+		</select></td>
+        <td>
+		<input name="rl" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="4" type="text"></td>
+        <td>
+		&nbsp;</td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="5" ></td>
+        <td>&nbsp;</td>
+      </tr>
+      <tr>
+        <td><strong>Results:</strong></td>
+        <td>Low</td>
+        <td>High</td>
+      </tr>
+        <tr>
+        <td>ReturnLoss uncertainty (dB)</td>
+        <td>
+		<input name="rlu1" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td>
+		<input name="rlu2" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+		<tr>
+        <td>ReturnLoss (dB)</td>
+        <td>
+		<input name="rl1" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td>
+		<input name="rl2" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td>VSWR</td>
+        <td>
+		<input name="vswr1" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td>
+		<input name="vswr2" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td>Phase error (&#177;&deg;)</td>
+        <td>
+		<input name="pe" value="" size="20" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        <td>
+		&nbsp;</td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">ID: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values.</p>
+<p>VSWR must be greater than 1, Return Loss must be +ve and directivity must be 
++ve. If input VSWR or ReturnLoss is inconsistent with Directivty, then no results 
+are shown.</p>
+<p>&nbsp;</p>
+<h1>Links</h1>
+<ul>
+	<li class="auto-style8">
+	</li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>26/04/2019</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate cooking time for soft boiled egg</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style8 {
+	text-align: left;
+}
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+  <base target="_blank">
+</head>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2011 Owen Duffy. All rights reserved.
+*/
+
+id='BoiledEgg.htm';
+
+function setCookie(cname, cvalue, exdays) {
+    var d = new Date();
+    d.setTime(d.getTime() + (exdays*24*60*60*1000));
+    var expires = "expires="+d.toUTCString();
+    document.cookie = cname + "=" + cvalue + "; " + expires;
+} 
+
+function getCookie(cname) {
+    var name = cname + "=";
+    var ca = document.cookie.split(';');
+    for(var i=0; i<ca.length; i++) {
+        var c = ca[i];
+        while (c.charAt(0)==' ') c = c.substring(1);
+        if (c.indexOf(name) == 0) return c.substring(name.length,c.length);
+    }
+    return "";
+} 
+
+function calc_u(){
+rst2();
+pi=4*Math.atan(1);
+megg=Math.abs(frmCalc.megg.value);
+tegg=Math.abs(frmCalc.tegg.value);
+tyolk=Math.abs(frmCalc.tyolk.value);
+alt=Math.abs(frmCalc.alt.value);
+mbar=Math.abs(frmCalc.mbar.value);
+
+if(alt<=5000){
+  pressure=101325*Math.pow(1-0.0000225577*alt,5.25588)
+  pressure*=mbar/1013.25
+  twater=Math.pow(pressure/0.0152,1/3.4106)
+  frmCalc.twater.value=twater.toPrecision(3)
+  tcook=(Math.pow(megg,2/3)*3.7*1.038)/(0.0054*Math.pow(pi,2)*Math.pow(4*pi/3,2/3))*Math.log(0.76*(tegg-twater)/(tyolk-twater))
+  frmCalc.tcook.value=tcook.toPrecision(3)
+  tcook2 = new Date(null);
+  tcook2.setSeconds(tcook+0.5);
+  frmCalc.tcook2.value=tcook2.toISOString().substr(14, 5); 
+  
+  setCookie("alt", alt.toString(),365);
+  setCookie("megg",megg.toString(),365);
+  setCookie("tegg",tegg.toString(),365);
+  setCookie("tyolk",tyolk.toString(),365);
+  setCookie("mbar",mbar.toString(),365);
+  }
+}
+
+
+function rst2(){
+frmCalc.twater.value="";
+frmCalc.tcook.value="";
+frmCalc.tcook2.value="";
+}    
+
+function ldit(){
+var cookie=getCookie("alt");
+if (cookie!="") {frmCalc.alt.value=cookie;}
+var cookie=getCookie("megg");
+if (cookie!="") {frmCalc.megg.value=cookie;}
+var cookie=getCookie("tegg");
+if (cookie!="") {frmCalc.tegg.value=cookie;}
+var cookie=getCookie("tyolk");
+if (cookie!="") {frmCalc.tyolk.value=cookie;}
+var cookie=getCookie("mbar");
+if (cookie!="") {frmCalc.mbar.value=cookie;}
+}
+
+window.onload=ldit;
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate cooking time for soft boiled egg</h1>
+<p>This calculator implements the cooking model described at
+<a href="http://newton.ex.ac.uk/teaching/CDHW/egg/">The Science of Boiling an 
+Egg</a>.</p>
+<p>It estimates the boiling point of water (Twater) given altitude and sea level 
+barometric pressure from a curve fit to ITS-68 tables over the range 80-100&deg; 
+making it suitable for altitudes up to 5000m max.</p>
+<p>Tegg is the cold egg temperature, Tyolk is the desired yolk temperature. The 
+cooking time is the time to raise the yolk boundary temperature to Tyolk when 
+the cold egg is placed in boiling water, and the boil maintained for the cooking 
+time, then the egg is immediately cooled to below Tyolk to stop further cooking.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td>Mass (g)</td>
+        <td>
+		<input name="megg" value="65" size="10" maxlength="12" onfocus="rst2(this.form)"
+ tabindex="1" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>Tegg (&deg;C)<br>
+        </td>
+        <td>
+		<input name="tegg" value="3" size="10" maxlength="12" onfocus="rst2(this.form)"
+ tabindex="3" type="text"></td>
+      </tr>
+      <tr>
+        <td>Tyolk (&deg;C)</td>
+        <td>
+		<input name="tyolk" value="65" size="10" maxlength="12" onfocus="rst2(this.form)"
+
+ tabindex="4" type="text"></td>
+      </tr>
+      <tr>
+        <td>Altitude (m)</td>
+        <td>
+		<input name="alt" value="0" size="10" maxlength="12" onfocus="rst2(this.form)"
+
+ tabindex="5" type="text" style="height: 22px"></td>
+      </tr>
+      <tr>
+        <td>Barometric pressure (mbar)</td>
+        <td>
+		<input name="mbar" value="1013" size="10" maxlength="12" onfocus="rst2(this.form)"
+
+ tabindex="6" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">&nbsp;<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="9" >&nbsp;
+		<input value="Reset"
+ onclick="calc_u();" type="reset" tabindex="9" name="rst" ></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td>Twater (&deg;C)</td>
+        <td>
+		<input name="twater" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td>Cooking time (s)</td>
+        <td>
+		<input name="tcook" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+      <tr>
+        <td>Cooking time (mm:ss)</td>
+        <td>
+		<input name="tcook2" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+      </tr>
+    </tbody>
+  </table>
+</form>
+<p class="SVN">SVN: 
+<script language="Javascript">
+<!--
+  document.writeln(id);
+//--></script>
+</p>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will produce nonsense. NaN means not a number, check the input values. No result 
+will be calculated for alt&gt;5000.</p>
+<p>The calculated boiling temperature Twater is within 0.2&deg;C of ITS-68 Table 6 
+over the range 80-100&deg;C, and may be useful for calibration of thermometers.</p>
+<h1>Links</h1>
+<ul>
+	<li class="auto-style8">
+	<a href="http://newton.ex.ac.uk/teaching/CDHW/egg/">The Science of Boiling 
+	an Egg</a></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version/b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>11.01</b></td>
+      <td>04/06/2015</td>
+      <td>Initial./td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

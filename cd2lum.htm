@@ -1,0 +1,267 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta name="generator"
+ content="HTML Tidy for Linux/x86 (vers 7 December 2008), see www.w3.org">
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Calculate luminous flux (lm) from luminous intensity (cd) and conical 
+  apex angle (&deg;)</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2016 Owen Duffy. All rights reserved.
+*/
+function calc_u(){
+pi=4*Math.atan(1);
+aa=1.0*frmCalc.aa.value;
+meas=1.0*frmCalc.meas.value;
+po=eval(frmCalc.po.value);
+ra=1.0*frmCalc.ra.value;
+lmtlmh=eval(frmCalc.lmtlmh.value);
+var mtype=frmCalc.meastype.selectedIndex
+
+sr=2*pi*(1-Math.cos(aa/2/(180/pi)))
+frmCalc.sr.value=sr.toPrecision(3);
+sca=sr*ra*ra
+switch(mtype){
+case 0:
+  lmh=meas*sr*2/3
+  break
+case 1:
+  lmh=meas/lmtlmh;
+  break;  
+}
+lmt=lmh*lmtlmh;
+//frmCalc.lm.value=lm.toPrecision(3);
+frmCalc.lmh.value=lmh.toPrecision(3);
+frmCalc.lmt.value=(lmt).toPrecision(3);
+if(po>0){
+  le=lmt/po;
+  frmCalc.pwr.value=po.toPrecision(3);
+  frmCalc.le.value=le.toPrecision(3);
+  }
+if(ra>0){
+  lx=lmh*3/2/sca;
+  frmCalc.lx.value=lx.toPrecision(3);
+  }
+frmCalc.li.value=(lmh*3/2/sr).toPrecision(3)  
+}
+
+function rst(){
+frmCalc.lmh.value="";
+frmCalc.lmt.value="";
+frmCalc.le.value="";
+frmCalc.lx.value="";
+frmCalc.li.value="";
+frmCalc.pwr.value="";
+frmCalc.sr.value="";
+}    
+
+</script>
+
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Calculate luminous flux (lm) from luminous intensity (cd) and conical apex angle (&deg;)</h1>
+<p>This calculator allows calculation of luminous flux (lm) from luminous 
+intensity (cd) and conical apex angle (&deg;).</p>
+<p>LEDs are often described as having some luminous intensity and a viewing 
+angle. This calculator will extimate the total luminous flux.</p>
+<p>The calculator estimates two quantities:</p>
+<p>luminous flux within the half power cone (lmH); and</p>
+<p>total luminous flux (lmT).</p>
+<p>The calculator assumes that the LED has a single beam symmetric around its 
+axis, that flux density (lm/sr) decreases linearly though the 
+apex cone. This should suit most focussed or unfocussed single LED elements, and 
+some symmetric or nearly symmetric arrays, but not rectangular arrays that are 
+significantly asymetric.</p>
+<p>The quantity lmT/lmH is the ratio of total luminuous flux to the luminous 
+flux in the half power cone. It defaults to 1.85 which is not a bad guess for 
+lens or mirror focussed LEDs, 1.5 might be a better guess for flat 5630 LEDs.</p>
+<p>If power is provided, it also calculates luminous efficiency.</p>
+<p>If radius is given, it also calculates luminous flux.</p>
+<p>The results can serve as a saneness test on published product claims.</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5">
+    <tbody>
+      <tr>
+        <td colspan="3"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 202px">&nbsp;</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		&nbsp;</td>
+      </tr>
+        <tr>
+        <td style="width: 202px"> <select size="1" name="meastype" tabindex="2">
+    	<option selected="">Luninous intensity (cd)</option>
+		<option>Luminous flux (lm)</option>
+  </select></td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="meas" value="" size="10" maxlength="12" onfocus="rst(this.form)"
+ tabindex="3" type="text"></td>
+        </tr>
+      <tr>
+        <td style="width: 202px">Conical apex angle (&deg;):</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="aa" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 202px">Power (W):</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="po" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 202px">Radius (m)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="ra" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text"></td>
+      </tr>
+      <tr>
+        <td style="width: 202px">lmT/lmH</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="lmtlmh" size="10" maxlength="12" onfocus="rst(this.form)"
+
+ tabindex="5" type="text" value="2.1"></td>
+      </tr>
+      <tr>
+        <td colspan="3">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="7" ></td>
+      </tr>
+      <tr>
+        <td colspan="3"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 253px">Conical solid angle (sr)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="sr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Luminous intensity (cd)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="li" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Luminous flux H (lm)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="lmh" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Luminous flux T (lm)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="lmt" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Power (W)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="pwr" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Luminous efficiency (lm/W)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="le" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+        <tr>
+        <td style="width: 202px">Luminous flux density (lx)</td>
+        <td style="width: 80px">&nbsp;</td>
+        <td style="width: 80px" class="auto-style6">
+		<input name="lx" value="" size="10" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<ul>
+	<li></li>
+</ul>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>14/04/2016</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>11/10/2023</td>
+      <td>Added lmT/lmH.</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

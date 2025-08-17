@@ -1,0 +1,275 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=us-ascii">
+  <title>Signal to Noise ratio degradation by receiver internal noise (SND)</title>
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+  <style type="text/css">
+  .auto-style5 {
+	border-right: 2px solid #C0C0C0;
+	border-bottom: 2px solid #C0C0C0;
+	margin: auto;
+	border-left-style: solid;
+	border-left-width: 2px;
+	border-top-style: solid;
+	border-top-width: 2px;
+}
+  .auto-style6 {
+	  text-align: center;
+  }
+  </style>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<script language="JavaScript" src="Complex.js" type="text/javascript">
+</script>
+
+<script language="JavaScript" type="text/javascript">
+/*
+Copyright: 2019 Owen Duffy. All rights reserved.
+*/
+function magidisplay(){
+//if(document.getElementById('idmagtype').selectedIndex==2){
+//  document.getElementById('idmagi').style.display='block';
+//  }
+//else{
+//  document.getElementById('idmagi').style.display='none';
+//  }
+}
+
+function calc_u(frmcalc){
+pi=4*Math.atan(1);
+tam=1.0*frmCalc.tam.value;
+antgain=1.0*frmCalc.antgain.value;
+floss=1.0*frmCalc.floss.value;
+teq=1.0*frmCalc.teq.value;
+log10=Math.log(10)
+
+
+if(frmCalc.ambtype.selectedIndex==0){tam=Math.pow(10,tam/10)*290};
+if(frmCalc.antgaintype.selectedIndex==0){antgain=Math.pow(10,antgain/10)};
+if(frmCalc.flosstype.selectedIndex==0){floss=Math.pow(10,floss/10)};
+if(frmCalc.systype.selectedIndex==0){teq=(Math.pow(10,teq/10)-1)*290};
+teq=teq*floss+(floss-1)*290;
+tam=tam*antgain;
+
+if(floss>0){frmCalc.snd.value=(10*Math.log((teq+tam)/tam)/log10).toFixed(2)};
+}
+
+function rst(form){
+//form.MagType.selectedIndex=0;
+//form.RoGo.selectedIndex=0;
+//magidisplay()
+form.snd.value="";
+}    
+
+function load_ex1(form){
+  form.title.value="ITU-R P.372-13 Rural ambient noise @ 14MHz"
+  form.tam.value="35.45";
+  form.teq.value="18";
+  form.ambtype.selectedIndex=0;
+  form.systype.selectedIndex=0;
+  form.antgain.value="0.0";
+  form.antgaintype.selectedIndex=0;
+  form.floss.value="0.0";
+  form.flosstype.selectedIndex=0;
+  return calc_u(form);
+  }
+
+function load_ex2(form){
+  form.title.value="Terrestrial @ 144MHz"
+  form.tam.value="1200";
+  form.teq.value="2.0";
+  form.ambtype.selectedIndex=1;
+  form.systype.selectedIndex=0;
+  form.antgain.value="0.0";
+  form.antgaintype.selectedIndex=0;
+  form.floss.value="0.0";
+  form.flosstype.selectedIndex=0;
+  return calc_u(form);
+  }
+
+function load_ex3(form){
+  form.title.value="Moonbounce @ 432MHz"
+  form.tam.value="100";
+  form.teq.value="0.7";
+  form.ambtype.selectedIndex=1;
+  form.systype.selectedIndex=0;
+  form.antgain.value="0.0";
+  form.antgaintype.selectedIndex=0;
+  form.floss.value="0.0";
+  form.flosstype.selectedIndex=0;
+  return calc_u(form);
+  }
+
+function load_ex4(form){
+  form.title.value="ITU-R P.372-13 Rural ambient noise 6600 +8dB preamp @ 14MHz"
+  form.tam.value="35.45";
+  form.teq.value="26.0";
+  form.ambtype.selectedIndex=0;
+  form.systype.selectedIndex=0;
+  form.antgain.value="0.0";
+  form.antgaintype.selectedIndex=0;
+  form.floss.value="0.0";
+  form.flosstype.selectedIndex=0;
+  return calc_u(form);
+  }
+
+function load_ex5(form){
+  form.title.value="ITU-R P.372-13 Galactic ambient noise 6600 +8dB preamp @ 14MHz"
+  form.tam.value="25.64";
+  form.teq.value="26.0";
+  form.ambtype.selectedIndex=0;
+  form.systype.selectedIndex=0;
+  form.antgain.value="0.0";
+  form.antgaintype.selectedIndex=0;
+  form.floss.value="0.0";
+  form.flosstype.selectedIndex=0;
+  return calc_u(form);
+  }
+
+</script>
+
+<body onload="magidisplay()">
+<!--#include virtual="/phpinc/header.htm" -->
+<h1>Signal to Noise ratio degradation by receiver internal noise (SND)</h1>
+<p>Receive system internal noise adds to external or ambient noise, and so 
+degrades the signal / noise ratio. This calculator takes the ambient noise 
+figure or temperature and receive system noise figure or equivalent temperature 
+and calculates the degradation in signal / noise ratio.</p>
+<p>The results are valid only for linear circuits (ie effects of non-linearity 
+such as intermodulation distortion are not included).</p>
+
+<form name="frmCalc" >
+  <table cellpadding="0" cellspacing="5" class="auto-style5" style="width: 500">
+    <tbody>
+      <tr>
+        <td colspan="2"><strong>Inputs:</strong></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input name="title" size="60" maxlength="60" onfocus="rst(this.form)"
+ tabindex="1" type="text" style="width: 445px"></td>
+      </tr>
+        <tr>
+        <td style="width: 198px"><font face="Arial">
+        <select size="1" name="ambtype" tabindex="2" style="width: 174px" onclick="magidisplay(this.form)" id="idmagtype" onfocus="rst(this.form)">
+        <option selected="">Fa (dB)</option>
+        <option>Ta (K)</option>
+        </select></font></td>
+        <td style="width: 229px" class="auto-style6">
+		<input name="tam" value="" size="30" maxlength="30" onfocus="rst(this.form)" tabindex="3" type="text" ></td>
+        </tr>
+        <tr>
+        <td style="width: 198px"><font face="Arial">
+        <select size="1" name="antgaintype" tabindex="4" style="width: 174px" onclick="magidisplay(this.form)" id="idmagtype0" onfocus="rst(this.form)">
+        <option selected="">Average antenna gain (dB)</option>
+        <option>Average antenna gain</option>
+        </select></font></td>
+        <td style="width: 229px" class="auto-style6">
+		<input name="antgain" value="0" size="30" maxlength="30" onfocus="rst(this.form)" tabindex="5" type="text" ></td>
+        </tr>
+        <tr>
+        <td style="width: 198px"><font face="Arial">
+        <select size="1" name="flosstype" tabindex="6" style="width: 174px" onclick="magidisplay(this.form)" id="idmagtype1" onfocus="rst(this.form)">
+        <option selected="">Feed loss (dB)</option>
+        <option>Feed loss</option>
+        </select></font></td>
+        <td style="width: 229px" class="auto-style6">
+		<input name="floss" value="0" size="30" maxlength="30" onfocus="rst(this.form)" tabindex="7" type="text" ></td>
+        </tr>
+      <tr>
+        <td style="width: 198px"><font face="Arial">
+        <select size="1" name="systype" tabindex="8" style="width: 174px"  onfocus="rst(this.form)">
+        <option selected="">System NF (dB)</option>
+        <option>System Teq (K)</option>
+        </select></font></td>
+        <td style="width: 229px" class="auto-style6">
+		<input name="teq" size="30" maxlength="30" onfocus="rst(this.form)"
+
+ tabindex="9" type="text"></td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input value="Calculate"
+ onclick="calc_u();" type="button" tabindex="10" >&nbsp; 
+		<input
+ value="Example 1" name="E1" onclick="return load_ex1(this.form)"
+ type="button" tabindex="11">&nbsp; 
+		<input
+ value="Example 2" name="E2" onclick="return load_ex2(this.form)"
+ type="button" tabindex="12">&nbsp; 
+		<input
+ value="Example 3" name="E3" onclick="return load_ex3(this.form)"
+ type="button" tabindex="13">&nbsp; 
+		&nbsp; 
+		</td>
+      </tr>
+      <tr>
+        <td colspan="2">
+		<input
+ value="Example 4" name="E4" onclick="return load_ex4(this.form)"
+ type="button" tabindex="14">&nbsp; 
+		<input
+ value="Example 5" name="E5" onclick="return load_ex5(this.form)"
+ type="button" tabindex="15">&nbsp; 
+		<input
+ value="Reset" name="R1" onclick="return rst(this.form)"
+ type="reset" tabindex="16"></td>
+      </tr>
+      <tr>
+        <td colspan="2"><strong>Results:</strong></td>
+      </tr>
+        <tr>
+        <td style="width: 198px">S/N degradation (dB)</td>
+        <td style="width: 126px" class="auto-style6">
+		<input name="snd" value="" size="30" maxlength="80"
+ readonly="readonly" type="text" style="height: 22px"></td>
+        </tr>
+    </tbody>
+  </table>
+</form>
+
+<p>The calculator does not do a lot of error checking, if you enter nonsense, it 
+will probably produce nonsense.</p>
+<h1>Links</h1>
+<p>&nbsp;</p>
+<h1>Changes</h1>
+<div align="left">
+<table border="2" cellpadding="0" cellspacing="5">
+  <tbody>
+    <tr>
+      <td><b>Version</b></td>
+      <td><b>Date</b></td>
+      <td><b>Description</b></td>
+    </tr>
+    <tr>
+      <td><b>1.01</b></td>
+      <td>21/09/2019</td>
+      <td>Initial.</td>
+    </tr>
+    <tr>
+      <td><b>1.02</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.03</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.04</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+    <tr>
+      <td><b>1.05</b></td>
+      <td>&nbsp;</td>
+      <td>&nbsp;</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>

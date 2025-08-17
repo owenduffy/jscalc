@@ -1,0 +1,300 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
+  <link rel="stylesheet" type="text/css" href="css/default.css">
+<title>Noise measurement uncertainty calculator</title>
+<script language="JavaScript" type="text/javascript">
+<!--
+id='nmuc.htm 2014-03-31';
+
+    /*  The following JavaScript functions for calculating normal and
+        chi-square probabilities and critical values were adapted by
+        John Walker from C implementations
+        written by Gary Perlman of Wang Institute, Tyngsboro, MA
+        01879.  Both the original C code and this JavaScript edition
+        are in the public domain.  */
+
+    /*  POZ  --  probability of normal z value
+
+        Adapted from a polynomial approximation in:
+                Ibbetson D, Algorithm 209
+                Collected Algorithms of the CACM 1963 p. 616
+        Note:
+                This routine has six digit accuracy, so it is only useful for absolute
+                z values < 6.  For z values >= to 6.0, poz() returns 0.0.
+    */
+
+    function poz(z) {
+        var y, x, w;
+        var Z_MAX = 6.0;              /* Maximum meaningful z value */
+        
+        if (z == 0.0) {
+            x = 0.0;
+        } else {
+            y = 0.5 * Math.abs(z);
+            if (y >= (Z_MAX * 0.5)) {
+                x = 1.0;
+            } else if (y < 1.0) {
+                w = y * y;
+                x = ((((((((0.000124818987 * w
+                         - 0.001075204047) * w + 0.005198775019) * w
+                         - 0.019198292004) * w + 0.059054035642) * w
+                         - 0.151968751364) * w + 0.319152932694) * w
+                         - 0.531923007300) * w + 0.797884560593) * y * 2.0;
+            } else {
+                y -= 2.0;
+                x = (((((((((((((-0.000045255659 * y
+                               + 0.000152529290) * y - 0.000019538132) * y
+                               - 0.000676904986) * y + 0.001390604284) * y
+                               - 0.000794620820) * y - 0.002034254874) * y
+                               + 0.006549791214) * y - 0.010557625006) * y
+                               + 0.011630447319) * y - 0.009279453341) * y
+                               + 0.005353579108) * y - 0.002141268741) * y
+                               + 0.000535310849) * y + 0.999936657524;
+            }
+        }
+        return z > 0.0 ? ((x + 1.0) * 0.5) : ((1.0 - x) * 0.5);
+    }
+
+ 
+    var BIGX = 20.0;                  /* max value to represent exp(x) */
+
+    function ex(x) {
+        return (x < -BIGX) ? 0.0 : Math.exp(x);
+    }   
+
+    /*  POCHISQ  --  probability of chi-square value
+
+              Adapted from:
+                      Hill, I. D. and Pike, M. C.  Algorithm 299
+                      Collected Algorithms for the CACM 1967 p. 243
+              Updated for rounding errors based on remark in
+                      ACM TOMS June 1985, page 185
+    */
+
+    function pochisq(x, df) {
+        var a, y, s;
+        var e, c, z;
+        var even;                     /* True if df is an even number */
+
+        var LOG_SQRT_PI = 0.5723649429247000870717135; /* log(sqrt(pi)) */
+        var I_SQRT_PI = 0.5641895835477562869480795;   /* 1 / sqrt(pi) */
+        
+        if (x <= 0.0 || df < 1) {
+            return 1.0;
+        }
+        
+        a = 0.5 * x;
+        even = !(df & 1);
+        if (df > 1) {
+            y = ex(-a);
+        }
+        s = (even ? y : (2.0 * poz(-Math.sqrt(x))));
+        if (df > 2) {
+            x = 0.5 * (df - 1.0);
+            z = (even ? 1.0 : 0.5);
+            if (a > BIGX) {
+                e = (even ? 0.0 : LOG_SQRT_PI);
+                c = Math.log(a);
+                while (z <= x) {
+                    e = Math.log(z) + e;
+                    s += ex(c * z - a - e);
+                    z += 1.0;
+                }
+                return s;
+            } else {
+                e = (even ? 1.0 : (I_SQRT_PI / Math.sqrt(a)));
+                c = 0.0;
+                while (z <= x) {
+                    e = e * (a / z);
+                    c = c + e;
+                    z += 1.0;
+                }
+                return c * y + s;
+            }
+        } else {
+            return s;
+        }
+    }
+
+    /*  CRITCHI  --  Compute critical chi-square value to
+                     produce given p.  We just do a bisection
+                     search for a value within CHI_EPSILON,
+                     relying on the monotonicity of pochisq().  */
+
+    function critchi(p, df) {
+        var CHI_EPSILON = 0.000001;   /* Accuracy of critchi approximation */
+        var CHI_MAX = 99999.0;        /* Maximum chi-square value */
+        var minchisq = 0.0;
+        var maxchisq = CHI_MAX;
+        var chisqval;
+        
+        if (p <= 0.0) {
+            return maxchisq;
+        } else {
+            if (p >= 1.0) {
+                return 0.0;
+            }
+        }
+        
+        chisqval = df / Math.sqrt(p);    /* fair first value */
+        while ((maxchisq - minchisq) > CHI_EPSILON) {
+            if (pochisq(chisqval, df) < p) {
+                maxchisq = chisqval;
+            } else {
+                minchisq = chisqval;
+            }
+            chisqval = (maxchisq + minchisq) * 0.5;
+        }
+        return chisqval;
+    }
+    
+    //	TRIMFLOAT  --  Trim a floating point number to maximum number of digits
+    
+    function trimfloat(ov, d) {
+    	var o = "", v = ov.toString();
+	var c, i, n = 0, indec = false, aftdec = false;
+	
+	for (i = 0; i < v.length; i++) {
+	    c = v.charAt(i);
+	    if (!indec) {
+	    	if (c == '.') {
+		    indec = true;
+		}
+		o += c;
+	    } else {
+	    	if (aftdec) {
+		    o += c;
+		} else {
+		    if ((c >= '0') && (c <= '9')) {
+		    	if (n < d) {
+			    o += c;
+    	    	    	}
+			n++;
+		    } else {
+		    	aftdec = true;
+			o += c;
+		    }
+		}
+	    }
+	}
+	return o;
+    }
+
+function calc_u() {
+
+document.frmCalc.u.value ="calculating...";
+
+setTimeout(function() {
+  var samples;
+  var result;
+  samples=document.frmCalc.bw.value*document.frmCalc.it.value*2;
+  if(frmCalc.Fast.checked && samples>1000){
+    samples=1000;
+    //calculate at bw*it=1000 and...
+    result=-10*Math.log(critchi((1-(1-document.frmCalc.cl.value/100)/2), samples-1)/samples)/Math.log(10);
+    //extrapolate using inverse square law
+    result*=Math.sqrt(1000/(document.frmCalc.bw.value*document.frmCalc.it.value*2));
+    }
+  else {
+    result=-10*Math.log(critchi((1-(1-document.frmCalc.cl.value/100)/2), samples-1)/samples)/Math.log(10);
+    }
+  document.frmCalc.u.value=result.toPrecision(5);
+  },100);
+}
+
+function rst(){
+frmCalc.u.value="";
+}    
+
+// -->
+</script>
+<!--#include virtual="/phpinc/ga.htm" -->
+</head>
+<body>
+<!--#include virtual="/phpinc/header.htm" -->
+<h1 align="left">Noise measurement uncertainty calculator</h1>
+<p align="left">This calculator estimates the uncertainty to a given confidence
+level of measurement of noise of a given bandwidth for a given integration time.</p>
+<p align="left">... be warned it is slow for large integration times and
+bandwidths unless you use the &quot;Fast&quot; option.</p>
+<p align="left">The calculator is based on the method given at
+<a href="../files/NoiseMeasurementUncertainty.pdf" target="_blank">Noise 
+measurement uncertainty</a>.</p>
+
+<form name="frmCalc" action="">
+  <table border="2" cellpadding="0" cellspacing="5" class="TableCentre">
+    <tr>
+      <td>Integration time (s)</td>
+      <td><input name="it" value="" size="10" maxlength="12" type="text" tabindex="1" onfocus="rst(this.form)"></td>
+    </tr>
+    <tr>
+      <td>Bandwidth (Hz)</td>
+      <td><input name="bw" value="2000" size="10" maxlength="12" type="text" tabindex="2" onfocus="rst(this.form)"></td>
+    </tr>
+    <tr>
+      <td>Confidence level (%)</td>
+      <td><input name="cl" value="95" size="10" maxlength="12" type="text" tabindex="3" onfocus="rst(this.form)"> </td>
+    </tr>
+    <tr>
+      <td colspan="2">
+<input type="checkbox" name="Fast" value="ON" checked tabindex="4" onfocus="rst(this.form)"> Faster
+approximation</td>
+    </tr>
+      <tr>
+      <td colspan="2">
+<input value="Calculate" onclick="calc_u();" type="button"></td>
+      </tr>
+    <tr>
+      <td>Uncertainty (dB)</td>
+      <td>
+<input name="u" value="" size="16" maxlength="80" type="text"></td>
+    </tr>
+    </table>
+  </form>
+
+<p>The &quot;Faster approximation&quot; uses an inverse square law extrapolation for
+cases where Bandwidth*IntegrationTime*2 is greater than 1000.</p>
+
+
+<div align="center">
+  <center>
+  <table border="2" cellpadding="0" cellspacing="5">
+    <caption>Table 1</caption>
+    <tr>
+      <td width="50%" align="center"><b>Normal probability distribution</b></td>
+      <td width="50%" align="center"><b>Confidence level</b></td>
+    </tr>
+    <tr>
+      <td width="50%" align="center"><b>1&sigma;</b></td>
+      <td width="50%" align="center">68.27%</td>
+    </tr>
+    <tr>
+      <td width="50%" align="center"><b>2&sigma;</b></td>
+      <td width="50%" align="center">95.45%</td>
+    </tr>
+    <tr>
+      <td width="50%" align="center"><b>3&sigma;</b></td>
+      <td width="50%" align="center">99.73%</td>
+    </tr>
+  </table>
+  </center>
+</div>
+
+
+<p>Confidence level is often expressed as an equivalence to the Normal
+probability distribution, in multiples of the standard deviation &sigma;. Noise
+measurements are not a normally distributed variable, but Table&nbsp;1 shows
+common Normal probability distribution limits and the associated confidence
+level. So if the requirement was for Confidence Level equivalent to 2&sigma;,
+the Confidence level is 95.45%.</p>
+
+
+<p>If you're clever, you will have worked out you can download this page to your
+hard disk. If you're smart, you won't, you will run it from the web site and
+automatically take advantage of any updates.</p>
+<p>Other <a href="../software/index.htm">VK1OD tools</a>.</p>
+<!--#include virtual="/phpinc/footer.htm" -->
+</body>
+</html>
